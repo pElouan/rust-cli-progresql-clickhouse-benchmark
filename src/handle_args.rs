@@ -1,5 +1,6 @@
 use std::env::{self, Args};
 use crate::parse_u32_handler;
+use crate::queries;
 
 pub fn get_arguments() -> Vec<String> {
     let mut arguments: Vec<String> = env::args().collect();
@@ -28,16 +29,17 @@ pub fn get_run_num(vec_args: Vec<String>) -> u32 {
     }
 }
 
-pub fn get_engine(vec_args: Vec<String>) -> String {
+pub fn get_engine(vec_args: Vec<String>) -> queries::Engine {
     let mut is_present = false;
-    let mut engine: String = "both".to_string();
+    let mut engine: queries::Engine = queries::Engine::Both; 
     for i in &vec_args {
        if is_present{
-            if i == "pg" || i == "clickhouse" || i == "both" {
-                engine = i.to_string();
-            } else {
-                println!("Invalid engine specified: {:?}, assuming default value (both)", i);
-            }
+            match i.as_str() {
+                "pg" => engine = queries::Engine::Postgres,
+                "ch" => engine = queries::Engine::Clickhouse,
+                "both" => engine = queries::Engine::Both,
+                _ => println!("Invalid engine specified: {:?}, assuming default value (both). \n Reminder : the valid options are : pg , cg , both", i),
+            } 
             break;
        }
         if i == "--engine" {

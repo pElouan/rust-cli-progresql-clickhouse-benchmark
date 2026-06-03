@@ -1,6 +1,11 @@
 use postgres::{Client, NoTls};
 use ureq::{agent, get, post};
-
+#[derive(Debug)]
+pub enum Engine {
+    Postgres,
+    Clickhouse,
+    Both,
+}
 
 
 

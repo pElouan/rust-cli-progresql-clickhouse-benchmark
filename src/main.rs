@@ -1,7 +1,7 @@
 mod connect_databases;
 mod handle_args;
-mod queries;
 pub mod parse_u32_handler;
+pub mod queries;
 
 
 
@@ -17,50 +17,37 @@ fn main() {
     println!("Engine: {:?}", engine); // debug
 
 
-    let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
 
-
-   if postgres_client.is_ok() {
-        let clickhouse_client = connect_databases::connect_clickhouse();
-        if clickhouse_client.is_ok() {
-            println!("Successfully connected to both databases!"); //todo
-
-
-
-
-        } else {
-            println!("Connection error (Clickhouse): {:?}", clickhouse_client.err());
+    match engine {
+        queries::Engine::Postgres => {let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
+            println!("Connected to PostgreSQL!"); //todo
         }
-    }
-     else {
-        println!("Connection error (PostgreSQL): {:?}", postgres_client.err());
-    }
+        queries::Engine::Clickhouse => {let clickhouse_client = connect_databases::connect_clickhouse();
+            println!("Connected to Clickhouse!"); //todo
+        }
+        queries::Engine::Both => {
+            let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
+            if postgres_client.is_ok() {
+                let clickhouse_client = connect_databases::connect_clickhouse();
+                if clickhouse_client.is_ok() {
+                    println!("Successfully connected to both databases!"); 
+                     // todo
+                  } else {
+                      println!("Connection error (Clickhouse): {:?}", clickhouse_client.err());
+                 }
+            }
+            else {
+             println!("Connection error (PostgreSQL): {:?}", postgres_client.err());
+            }
+        }
+}
+
+
 
 
 }
    
    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
