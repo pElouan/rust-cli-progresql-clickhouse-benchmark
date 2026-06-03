@@ -10,17 +10,17 @@ pub enum Engine {
 
 
 
-pub fn query_server<T>(client:T, nb:Option<u32>)  { // temporary, must fix later using traits & structs
-    let mut run_num: u32 = 5;
-    if let Some(n) = nb {
-    run_num = n;
+pub fn query_server<T>(client:T, nb:u32)  { // temporary, must fix later using traits & structs
+    
+    
+    for i in 0..nb{
+
+
+
+    }
+
+
+
 }
 
     
-
-
-
-
-
-
-}

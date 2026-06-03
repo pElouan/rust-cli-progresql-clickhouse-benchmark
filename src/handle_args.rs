@@ -2,6 +2,7 @@ use std::env::{self, Args};
 use crate::parse_u32_handler;
 use crate::queries;
 
+
 pub fn get_arguments() -> Vec<String> {
     let mut arguments: Vec<String> = env::args().collect();
     arguments
