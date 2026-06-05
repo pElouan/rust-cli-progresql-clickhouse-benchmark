@@ -15,7 +15,7 @@ pub fn query_server<T>(client:T, nb:u32)  { // temporary, must fix later using t
     
     for i in 0..nb{
 
-
+        //todo
 
     }
 
@@ -23,4 +23,13 @@ pub fn query_server<T>(client:T, nb:u32)  { // temporary, must fix later using t
 
 }
 
-    
+
+
+
+
+
+
+
+
+
+

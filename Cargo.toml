@@ -1,0 +1,8 @@
+[package]
+name = "benchmark_cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+postgres = "0.19.13"
+ureq = "3.3.0"

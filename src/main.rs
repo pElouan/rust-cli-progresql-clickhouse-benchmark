@@ -1,12 +1,11 @@
 use ureq::post;
+use std::{process::id, time::{Duration, Instant}};
 
+use crate::queries::Engine::Clickhouse;
 mod connect_databases;
 mod handle_args;
 pub mod parse_u32_handler;
 pub mod queries;
-
-
-
 
 
 
@@ -16,17 +15,18 @@ fn main() {
     let engine = handle_args::get_engine(args.clone()); // peut être à modif plus tard, en soit c'est fonctionnel mais pas opti
 
 
-    // let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
-    //println!("{:?}", postgres_client.query("select * from logs where false;")) // test query
-
 
     match engine {
         queries::Engine::Postgres => {let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
             println!("Connected to PostgreSQL!"); //todo
         }
+        
         queries::Engine::Clickhouse => {let clickhouse_client = connect_databases::connect_clickhouse();
-            //todo
+            println!("Connected to Clickhouse!"); //todo
+
         }
+
+
         queries::Engine::Both => {
             let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
             if postgres_client.is_ok() {
@@ -42,7 +42,7 @@ fn main() {
              println!("Connection error (PostgreSQL): {:?}", postgres_client.err());
             }
         }
-}
+     }
 
 
 
@@ -52,7 +52,20 @@ fn main() {
    
 
 
+    // match postgres_client {
+    //     Ok(mut client) => {
+    //         let timer= Instant::now();
+    //         match client.query("select * from logs where id=&1;", &[]) {
+    //             Ok(rows) => println!("Query result: {:?}", rows),
+    //             Err(err) => eprintln!("Query error: {:?}", err),
+    //         }
+    //         let elapsed = timer.elapsed();
+    //         println!("Query time: {:?}", elapsed);
+    //     }
+    //     Err(err) => eprintln!("Connection error (PostgreSQL): {:?}", err),
+    // }
 
 
+// reminder, may be useful later ^
 
 
