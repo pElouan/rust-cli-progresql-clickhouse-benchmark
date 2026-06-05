@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 postgres = "0.19.13"
+tabled = "0.21.0"
 ureq = "3.3.0"

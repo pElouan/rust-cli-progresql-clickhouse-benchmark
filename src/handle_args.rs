@@ -1,6 +1,6 @@
 use std::env::{self, Args};
-use crate::parse_u32_handler;
-use crate::queries;
+use crate::conversion_handlers;
+use crate::handle_databases;
 
 
 pub fn get_arguments() -> Vec<String> {
@@ -14,7 +14,7 @@ pub fn get_run_num(vec_args: Vec<String>) -> u32 {
     let mut run_num: Result<u32, std::num::ParseIntError> = Ok(5);
     for i in &vec_args {
        if is_present{
-            run_num = parse_u32_handler::parse_u32(i);
+            run_num = conversion_handlers::parse_u32(i);
             break;
        }
         if i == "--runs" {
@@ -30,15 +30,15 @@ pub fn get_run_num(vec_args: Vec<String>) -> u32 {
     }
 }
 
-pub fn get_engine(vec_args: Vec<String>) -> queries::Engine {
+pub fn get_engine(vec_args: Vec<String>) -> handle_databases::Engine {
     let mut is_present = false;
-    let mut engine: queries::Engine = queries::Engine::Both; 
+    let mut engine: handle_databases::Engine = handle_databases::Engine::Both; 
     for i in &vec_args {
        if is_present{
             match i.as_str() {
-                "pg" => engine = queries::Engine::Postgres,
-                "ch" => engine = queries::Engine::Clickhouse,
-                "both" => engine = queries::Engine::Both,
+                "pg" => engine = handle_databases::Engine::Postgres,
+                "ch" => engine = handle_databases::Engine::Clickhouse,
+                "both" => engine = handle_databases::Engine::Both,
                 _ => println!("Invalid engine specified: {:?}, assuming default value (both). \n Reminder : the valid options are : pg , cg , both", i),
             } 
             break;

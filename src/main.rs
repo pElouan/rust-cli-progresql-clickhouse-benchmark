@@ -1,12 +1,11 @@
 use ureq::post;
 use std::{process::id, time::{Duration, Instant}};
-
-use crate::queries::Engine::Clickhouse;
-mod connect_databases;
+use crate::{display_time::Query_results, handle_databases::Engine::*};
+mod handle_databases;
 mod handle_args;
-pub mod parse_u32_handler;
-pub mod queries;
-
+pub mod conversion_handlers;
+pub mod queries_pg;
+mod display_time;
 
 
 fn main() {
@@ -17,20 +16,33 @@ fn main() {
 
 
     match engine {
-        queries::Engine::Postgres => {let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
-            println!("Connected to PostgreSQL!"); //todo
+        handle_databases::Engine::Postgres => {let postgres_client: Result<postgres::Client, postgres::Error> = handle_databases::connect_psg();
+            match postgres_client {
+                Ok(mut client) => {
+                    let queriesresult = queries_pg::execute_queries(&mut client, run_num, engine);
+                    let mut quervec: Vec<Query_results> = Vec::new(); quervec.push(queriesresult); // obligatory to ensure display_as_table handles single engine & Both engines at once
+                    display_time::display_as_table(quervec)
+
+
+
+                }
+
+                Err(_err) => eprintln!("this quite literally cannot run but idk how to do it otherwise"),
+            }
+
+
         }
         
-        queries::Engine::Clickhouse => {let clickhouse_client = connect_databases::connect_clickhouse();
+        handle_databases::Engine::Clickhouse => {let clickhouse_client = handle_databases::connect_clickhouse();
             println!("Connected to Clickhouse!"); //todo
 
         }
 
 
-        queries::Engine::Both => {
-            let postgres_client: Result<postgres::Client, postgres::Error> = connect_databases::connect_psg();
+        handle_databases::Engine::Both => {
+            let postgres_client: Result<postgres::Client, postgres::Error> = handle_databases::connect_psg();
             if postgres_client.is_ok() {
-                let clickhouse_client = connect_databases::connect_clickhouse();
+                let clickhouse_client = handle_databases::connect_clickhouse();
                 if clickhouse_client.is_ok() {
                     println!("Successfully connected to both databases!"); 
                      // todo
