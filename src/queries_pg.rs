@@ -1,5 +1,8 @@
-use crate::{conversion_handlers, handle_results::QueryResults, handle_times::*};
 use std::time::{Duration, Instant};
+
+use crate::conversion_handlers;
+use crate::handle_results::QueryResults;
+use crate::handle_times::*;
 
 // could be moved to another file for clarity purposes
 pub fn execute_pg_queries(pglclient: &mut postgres::Client, nb: u32) -> QueryResults {
@@ -48,10 +51,20 @@ fn lpe_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
-        match pgl_client.query("SELECT endpoint,        round(avg(duration_ms)) AS avg_ms,        percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_ms FROM logs GROUP BY endpoint ORDER BY p95_ms DESC;", &[]) {
-                Ok(_rows) => {times.push(timer.elapsed());},
-                Err(err) => {eprintln!("Query error: {:?}", err); break;},
+        match pgl_client.query(
+            "SELECT endpoint,        round(avg(duration_ms)) AS avg_ms,        \
+             percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_ms FROM logs GROUP \
+             BY endpoint ORDER BY p95_ms DESC;",
+            &[],
+        ) {
+            Ok(_rows) => {
+                times.push(timer.elapsed());
             }
+            Err(err) => {
+                eprintln!("Query error: {:?}", err);
+                break;
+            }
+        }
     }
     times = handle_times(times);
     return find_median(times);
@@ -61,10 +74,19 @@ fn eph_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
-        match pgl_client.query("SELECT date_trunc('hour', ts) AS hour, count(*) AS errors FROM logs WHERE level = 'ERROR' GROUP BY hour ORDER BY hour;", &[]) {
-                Ok(_rows) => {times.push(timer.elapsed());},
-                Err(err) => {eprintln!("Query error: {:?}", err); break;},
+        match pgl_client.query(
+            "SELECT date_trunc('hour', ts) AS hour, count(*) AS errors FROM logs WHERE level = \
+             'ERROR' GROUP BY hour ORDER BY hour;",
+            &[],
+        ) {
+            Ok(_rows) => {
+                times.push(timer.elapsed());
             }
+            Err(err) => {
+                eprintln!("Query error: {:?}", err);
+                break;
+            }
+        }
     }
     times = handle_times(times);
     return find_median(times);

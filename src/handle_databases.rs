@@ -1,5 +1,6 @@
-use postgres::{Client, NoTls};
 use std::fmt;
+
+use postgres::{Client, NoTls};
 
 #[derive(Debug)]
 pub enum Engine {
@@ -32,8 +33,7 @@ pub fn connect_psg() -> Result<Client, postgres::Error> {
 pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {
     let agent = ureq::agent();
     match agent.get("http://localhost:8123/").call() {
-        Ok(text) => {
-            println!("{:?}", text);
+        Ok(_) => {
             Ok(agent)
         }
         Err(e) => {

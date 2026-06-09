@@ -1,6 +1,6 @@
-use crate::conversion_handlers;
-use crate::handle_databases;
 use std::env::{self};
+
+use crate::{conversion_handlers, handle_databases};
 
 pub fn get_arguments() -> Vec<String> {
     let arguments: Vec<String> = env::args().collect();
@@ -41,7 +41,8 @@ pub fn get_engine(vec_args: Vec<String>) -> handle_databases::Engine {
                 "ch" => engine = handle_databases::Engine::Clickhouse,
                 "both" => engine = handle_databases::Engine::Both,
                 _ => println!(
-                    "Invalid engine specified: {:?}, assuming default value (both). \n Reminder : the valid options are : pg , cg , both",
+                    "Invalid engine specified: {:?}, assuming default value (both). \n Reminder : \
+                     the valid options are : pg , cg , both",
                     i
                 ),
             }

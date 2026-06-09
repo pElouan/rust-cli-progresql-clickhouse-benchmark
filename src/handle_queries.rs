@@ -1,6 +1,7 @@
 use postgres::Error;
 
-use crate::{handle_databases, handle_results::*, queries_ch, queries_pg};
+use crate::handle_results::*;
+use crate::{handle_databases, queries_ch, queries_pg};
 
 pub fn exec_pg(run_num: u32) -> Result<QueryResults, Error> {
     let postgres_client: Result<postgres::Client, postgres::Error> =

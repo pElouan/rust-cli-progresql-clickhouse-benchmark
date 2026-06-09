@@ -7,3 +7,19 @@ edition = "2024"
 postgres = "0.19.13"
 tabled = "0.21.0"
 ureq = "3.3.0"
+
+
+[workspace.lints.rust]
+warnings = "deny"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+uninlined_format_args = "deny"
+missing_assert_message = "deny"
+self_named_module_files = "deny"
+wildcard_imports = "deny"
+semicolon_outside_block = "deny"
+single_char_lifetime_names = "deny"
+str_to_string = "deny"
+unwrap_used = "deny"
+struct_field_names = "allow"
