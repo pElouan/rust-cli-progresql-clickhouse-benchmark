@@ -17,8 +17,8 @@ pub fn execute_pg_queries(pglclient: &mut postgres::Client, nb: u32) -> QueryRes
     )));
     let quer_resul: QueryResults = QueryResults {
         engine: String::from("PostgreSQL"),
-        count_per_level: count_per_level,
-        errors_per_hour: errors_per_hour,
+        count_per_level,
+        errors_per_hour,
         p95_per_endpoint: latency_per_endpoint,
         point_lookup: ninefive_per_handpoint,
     };
@@ -44,7 +44,7 @@ fn point_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }
 
 fn lpe_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
@@ -67,7 +67,7 @@ fn lpe_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }
 
 fn eph_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
@@ -89,7 +89,7 @@ fn eph_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }
 
 fn cpl_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
@@ -110,5 +110,5 @@ fn cpl_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }

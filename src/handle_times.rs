@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 pub fn handle_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
-    if times_vec.len() != 0 {
+    if !times_vec.is_empty() {
         times_vec.remove(0);
         times_vec.sort();
         println!("Query times: {:?}", times_vec);
@@ -10,21 +10,21 @@ pub fn handle_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
 }
 
 pub fn find_median(times_vec: Vec<Duration>) -> Duration {
-    if times_vec.len() != 0 {
+    if !times_vec.is_empty() {
         let len = times_vec.len();
-        if len % 2 == 0 {
+        if len.is_multiple_of(2) {
             let med = times_vec[len / 2 + 1];
-            return med;
+            med
         } else {
             let med = times_vec[len / 2];
-            return med;
+            med
         }
     } else {
-        return Duration::from_secs(0);
+        Duration::from_secs(0)
     }
 }
 
 pub fn round_f64_3dec(mut time: f64) -> f64 {
-    time = time * 1000.0;
-    return (time.round()) / 1000.0;
+    time *= 1000.0;
+    (time.round()) / 1000.0
 }

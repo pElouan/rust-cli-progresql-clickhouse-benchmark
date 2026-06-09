@@ -24,10 +24,7 @@ pub fn connect_psg() -> Result<Client, postgres::Error> {
         "host=localhost port=5432  user=postgres password='bench' dbname='logs'",
         NoTls,
     );
-    match client {
-        Ok(c) => Ok(c),
-        Err(e) => Err(e),
-    }
+    client
 }
 
 pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {

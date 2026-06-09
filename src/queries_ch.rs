@@ -16,8 +16,8 @@ pub fn execute_ch_queries(ch_agent: &mut ureq::Agent, nb: u32) -> QueryResults {
     ));
     let quer_resul: QueryResults = QueryResults {
         engine: String::from("Clickhouse"),
-        count_per_level: count_per_level,
-        errors_per_hour: errors_per_hour,
+        count_per_level,
+        errors_per_hour,
         p95_per_endpoint: latency_per_endpoint,
         point_lookup: ninefive_per_handpoint,
     };
@@ -43,7 +43,7 @@ fn point_query_ch(ch_client: &mut ureq::Agent, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }
 
 fn lpe_query_ch(ch_client: &mut ureq::Agent, nb: u32) -> Duration {
@@ -65,7 +65,7 @@ fn lpe_query_ch(ch_client: &mut ureq::Agent, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }
 
 fn eph_query_ch(ch_client: &mut ureq::Agent, nb: u32) -> Duration {
@@ -86,7 +86,7 @@ fn eph_query_ch(ch_client: &mut ureq::Agent, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }
 
 fn cpl_query_ch(ch_client: &mut ureq::Agent, nb: u32) -> Duration {
@@ -107,5 +107,5 @@ fn cpl_query_ch(ch_client: &mut ureq::Agent, nb: u32) -> Duration {
         }
     }
     times = handle_times(times);
-    return find_median(times);
+    find_median(times)
 }
