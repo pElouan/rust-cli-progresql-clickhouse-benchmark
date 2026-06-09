@@ -1,14 +1,11 @@
-use std::{time::{Duration}};
+use std::time::Duration;
 
 pub fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
-   let number = input.parse::<u32>()?;
+    let number = input.parse::<u32>()?;
     Ok(number)
-
 }
- // should eventually turn this into a general handler, cba to do it rn
+// should eventually turn this into a general handler, cba to do it rn
 
-pub fn dur_to_str(input: Duration) -> String {
-    let dur2 = Duration::from_millis(0_01);
-    let dur_as_int = input.div_duration_f64(dur2);
-    format!("{:.5}ms", dur_as_int.to_string())
+pub fn dur_to_f64(input: Duration) -> f64 {
+    return input.as_secs_f64() * 100.0;
 }
