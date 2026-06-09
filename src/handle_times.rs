@@ -16,7 +16,7 @@ pub struct QueryResults{
 
 
 
-pub fn display_as_table(times: Vec<QueryResults>){ // ideally modify this to display a proper table instead of an hardcoded one
+pub fn display_as_table(times: Vec<QueryResults>){ 
     let table_toprint = Table::new(times);
     println!("{}", table_toprint);
 }
@@ -24,21 +24,27 @@ pub fn display_as_table(times: Vec<QueryResults>){ // ideally modify this to dis
 
 
 pub fn handle_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
-    times_vec.remove(0);
-    times_vec.sort();
-    println!("Query times: {:?}", times_vec);
+    if times_vec.len() != 0 {
+
+        times_vec.remove(0);
+        times_vec.sort();
+        println!("Query times: {:?}", times_vec);}
     times_vec
 }
 
 pub fn find_median(times_vec: Vec<Duration>) -> Duration {
-    let len = times_vec.len();
-    if len % 2 == 0 {
-        let med = times_vec[len / 2 + 1];
-        return med;
-    } else {
-        let med = times_vec[len / 2];
-        return med;
-    }
+        if times_vec.len() != 0 {
+        let len = times_vec.len();
+        if len % 2 == 0 {
+            let med = times_vec[len / 2 + 1];
+            return med;
+        } else {
+            let med = times_vec[len / 2];
+            return med;
+        }}
+        else {
+            return Duration::from_secs(0)
+        }
 }
 
 
