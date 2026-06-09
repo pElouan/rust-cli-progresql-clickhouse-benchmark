@@ -1,6 +1,6 @@
 use crate::handle_databases;
 use tabled::{Table, Tabled};
-use std::{time::{Duration}};
+use std::time::Duration;
 
 
 

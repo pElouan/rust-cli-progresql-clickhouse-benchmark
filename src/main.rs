@@ -1,5 +1,5 @@
 
-use crate::{handle_times::QueryResults};
+use crate::{handle_times::QueryResults, queries_ch::execute_ch_queries};
 mod handle_databases;
 mod handle_args;
 pub mod conversion_handlers;
@@ -37,7 +37,7 @@ fn main() {
         handle_databases::Engine::Clickhouse => {let clickhouse_agent = handle_databases::connect_clickhouse();
             match clickhouse_agent {
                 Ok(mut agent) => {
-                        todo!()
+                        execute_ch_queries(&mut agent, run_num, handle_databases::Engine::Clickhouse);
                 }
                 
 
