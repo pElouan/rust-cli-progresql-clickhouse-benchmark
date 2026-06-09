@@ -27,7 +27,7 @@ impl fmt::Display for Engine {
 
 
 pub fn connect_psg() -> Result<Client, postgres::Error> {
-    let mut client = Client::connect( "host=localhost port=5432  user=postgres password='bench' dbname='logs'", NoTls);
+    let client = Client::connect( "host=localhost port=5432  user=postgres password='bench' dbname='logs'", NoTls);
     match client {
         Ok(c) => Ok(c),
         Err(e) => {
@@ -43,8 +43,12 @@ pub fn connect_psg() -> Result<Client, postgres::Error> {
 
 pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {
     let agent = ureq::agent();
-    agent.get("http://localhost:8123/").call()?; // tofix
-    Ok(agent)
+    match agent.get("http://localhost:8123/").call()
+    {
+        Ok(_) => Ok(agent),
+        Err(e) => {println!("Connection error (clickhouse) : {:?}", e);
+        Err(e)}
+    }
 }
 
 

@@ -1,6 +1,5 @@
-use ureq::post;
-use std::{process::id, time::{Duration, Instant}};
-use crate::{display_time::Query_results, handle_databases::Engine::*};
+
+use crate::{display_time::QueryResults};
 mod handle_databases;
 mod handle_args;
 pub mod conversion_handlers;
@@ -20,7 +19,7 @@ fn main() {
             match postgres_client {
                 Ok(mut client) => {
                     let queriesresult = queries_pg::execute_queries(&mut client, run_num, engine);
-                    let mut quervec: Vec<Query_results> = Vec::new(); quervec.push(queriesresult); // obligatory to ensure display_as_table handles single engine & Both engines at once
+                    let mut quervec: Vec<QueryResults> = Vec::new(); quervec.push(queriesresult); // obligatory to ensure display_as_table handles single engine & Both engines at once
                     display_time::display_as_table(quervec)
 
 

@@ -5,12 +5,12 @@ use crate::{display_time, handle_databases, conversion_handlers};
 
 
 // could be moved to another file for clarity purposes
-pub fn execute_queries(pglclient: &mut postgres::Client, nb: u32, engine:handle_databases::Engine) -> display_time::Query_results { 
+pub fn execute_queries(pglclient: &mut postgres::Client, nb: u32, engine:handle_databases::Engine) -> display_time::QueryResults { 
     let count_per_level = conversion_handlers::dur_to_str(cpl_query_pg(pglclient, nb));
     let errors_per_hour = conversion_handlers::dur_to_str(eph_query_pg(pglclient, nb));
     let latency_per_endpoint = conversion_handlers::dur_to_str(lpe_query_pg(pglclient, nb));
     let ninefive_per_handpoint:String  = conversion_handlers::dur_to_str(point_query_pg(pglclient, nb));
-    let quer_resul: display_time::Query_results = display_time::Query_results{
+    let quer_resul: display_time::QueryResults = display_time::QueryResults{
         engine: engine, 
         count_per_level: count_per_level,
         errors_per_hour: errors_per_hour,
