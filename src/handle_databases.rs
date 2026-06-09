@@ -30,10 +30,7 @@ pub fn connect_psg() -> Result<Client, postgres::Error> {
     let client = Client::connect( "host=localhost port=5432  user=postgres password='bench' dbname='logs'", NoTls);
     match client {
         Ok(c) => Ok(c),
-        Err(e) => {
-            println!("Connection error (PostgreSQL): {:?}", e);
-            Err(e)
-        }
+        Err(e) => Err(e)
     }
 }
 
@@ -43,9 +40,10 @@ pub fn connect_psg() -> Result<Client, postgres::Error> {
 
 pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {
     let agent = ureq::agent();
-    match agent.get("http://localhost:8123/").call()
+    // match agent.get("http://localhost:8123/").call()
+    match agent.post("http://localhost:8123/").send("show databases")
     {
-        Ok(_) => Ok(agent),
+        Ok(text) => {println!("{:?}", text); Ok(agent)},
         Err(e) => {println!("Connection error (clickhouse) : {:?}", e);
         Err(e)}
     }

@@ -1,16 +1,15 @@
 use std::{time::{Duration, Instant}};
-use crate::{display_time, handle_databases, conversion_handlers};
-
+use crate::{handle_databases, conversion_handlers, handle_times::*};
 
 
 
 // could be moved to another file for clarity purposes
-pub fn execute_queries(pglclient: &mut postgres::Client, nb: u32, engine:handle_databases::Engine) -> display_time::QueryResults { 
+pub fn execute_pg_queries(pglclient: &mut postgres::Client, nb: u32, engine:handle_databases::Engine) -> QueryResults { 
     let count_per_level = conversion_handlers::dur_to_str(cpl_query_pg(pglclient, nb));
     let errors_per_hour = conversion_handlers::dur_to_str(eph_query_pg(pglclient, nb));
     let latency_per_endpoint = conversion_handlers::dur_to_str(lpe_query_pg(pglclient, nb));
     let ninefive_per_handpoint:String  = conversion_handlers::dur_to_str(point_query_pg(pglclient, nb));
-    let quer_resul: display_time::QueryResults = display_time::QueryResults{
+    let quer_resul: QueryResults = QueryResults{
         engine: engine, 
         count_per_level: count_per_level,
         errors_per_hour: errors_per_hour,
@@ -25,7 +24,7 @@ pub fn execute_queries(pglclient: &mut postgres::Client, nb: u32, engine:handle_
 
 
 
-// all of this can be improved with a generic "query_pg" function that takes a vector of strings (requests)
+// all of this can be improved with a generic "query_pg" function 
 fn point_query_pg(pgl_client:&mut postgres::Client, nb: u32) -> Duration{
     let mut times: Vec<Duration> = Vec::new(); 
         for _i in 0..nb+1 {
@@ -88,24 +87,6 @@ fn cpl_query_pg(pgl_client:&mut postgres::Client, nb: u32) -> Duration{
 
 
 
-
-pub fn handle_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
-    times_vec.remove(0);
-    times_vec.sort();
-    println!("Query times: {:?}", times_vec);
-    times_vec
-}
-
-pub fn find_median(times_vec: Vec<Duration>) -> Duration {
-    let len = times_vec.len();
-    if len % 2 == 0 {
-        let med = times_vec[len / 2 + 1];
-        return med;
-    } else {
-        let med = times_vec[len / 2];
-        return med;
-    }
-}
 
 
 

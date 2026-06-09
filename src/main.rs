@@ -1,10 +1,12 @@
 
-use crate::{display_time::QueryResults};
+use crate::{handle_times::QueryResults};
 mod handle_databases;
 mod handle_args;
 pub mod conversion_handlers;
 pub mod queries_pg;
-mod display_time;
+pub mod queries_ch;
+pub mod handle_times;
+
 
 
 fn main() {
@@ -18,22 +20,30 @@ fn main() {
         handle_databases::Engine::Postgres => {let postgres_client: Result<postgres::Client, postgres::Error> = handle_databases::connect_psg();
             match postgres_client {
                 Ok(mut client) => {
-                    let queriesresult = queries_pg::execute_queries(&mut client, run_num, engine);
+                    let queriesresult = queries_pg::execute_pg_queries(&mut client, run_num, handle_databases::Engine::Postgres);
                     let mut quervec: Vec<QueryResults> = Vec::new(); quervec.push(queriesresult); // obligatory to ensure display_as_table handles single engine & Both engines at once
-                    display_time::display_as_table(quervec)
+                    handle_times::display_as_table(quervec)
 
 
 
                 }
 
-                Err(_err) => eprintln!("this quite literally cannot run but idk how to do it otherwise"),
+                Err(err) => println!("Connection error (PostgreSQL): {:?}", err),
             }
 
 
         }
         
-        handle_databases::Engine::Clickhouse => {let clickhouse_client = handle_databases::connect_clickhouse();
-            println!("Connected to Clickhouse!"); //todo
+        handle_databases::Engine::Clickhouse => {let clickhouse_agent = handle_databases::connect_clickhouse();
+            match clickhouse_agent {
+                Ok(mut agent) => {
+                        todo!()
+                }
+                
+
+                Err(err) => println!("Connection error (Clickhouse) : {:?}", err)
+
+            }
 
         }
 
