@@ -37,7 +37,10 @@ fn main() {
         handle_databases::Engine::Clickhouse => {let clickhouse_agent = handle_databases::connect_clickhouse();
             match clickhouse_agent {
                 Ok(mut agent) => {
-                        execute_ch_queries(&mut agent, run_num, handle_databases::Engine::Clickhouse);
+                    let queriesresult = execute_ch_queries(&mut agent, run_num, handle_databases::Engine::Clickhouse);
+                    let mut quervec: Vec<QueryResults> = Vec::new(); quervec.push(queriesresult); // obligatory to ensure display_as_table handles single engine & Both engines at once
+                    handle_times::display_as_table(quervec)
+
                 }
                 
 
