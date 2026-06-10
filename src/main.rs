@@ -11,7 +11,7 @@ pub mod queries_pg;
 fn main() {
     let args = handle_args::get_arguments();
     let run_num: u32 = handle_args::get_run_num(args.clone());
-    let engine = handle_args::get_engine(args.clone()); // peut être à modif plus tard, en soit c'est fonctionnel mais pas opti
+    let engine = handle_args::get_engine(args.clone());
     let mut quervec: Vec<QueryResults> = Vec::new(); // obligatory to ensure display_as_table handles single engine & Both engines at once
 
     match engine {
@@ -20,7 +20,8 @@ fn main() {
                 // theoretically, this is useless, but just to be sure
                 Ok(res) => {
                     quervec.push(res);
-                    handle_results::display_as_table(quervec);
+                    handle_results::display_as_table(quervec.clone());
+                    let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
                 }
                 Err(_err) => (),
             }
@@ -29,7 +30,8 @@ fn main() {
         handle_databases::Engine::Clickhouse => match handle_queries::exec_ch(run_num) {
             Ok(res) => {
                 quervec.push(res);
-                handle_results::display_as_table(quervec);
+                handle_results::display_as_table(quervec.clone());
+                let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
             }
             Err(_err) => (),
         },
@@ -50,7 +52,8 @@ fn main() {
                 Err(_err) => (),
             }
 
-            handle_results::display_as_table(quervec);
+            handle_results::display_as_table(quervec.clone());
+            let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
         }
     }
 }
