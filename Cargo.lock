@@ -54,6 +54,7 @@ dependencies = [
  "csv",
  "postgres",
  "serde",
+ "serde_json",
  "tabled",
  "ureq",
 ]
