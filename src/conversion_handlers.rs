@@ -7,5 +7,5 @@ pub fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
 // should eventually turn this into a general handler, cba to do it rn
 
 pub fn dur_to_f64(input: Duration) -> f64 {
-    input.as_secs_f64() * 100.0
+    input.as_secs_f64() * 1000.0
 }
