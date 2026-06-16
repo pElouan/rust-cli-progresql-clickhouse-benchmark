@@ -28,15 +28,15 @@ pub fn check_config() -> bool {
         match fs::create_dir_all(config_dir) {
             Ok(_) => {
                 println!("Created the config_dir at {:?}", config_dir);
-                create_config_ch(config_dir);
-                create_config_pg(config_dir);
+                create_config_ch(config_ch_dir);
+                create_config_pg(config_pg_dir);
             }
             Err(e) => println!("Error creating the config directory : {:?}", e),
         }
         return false;
     }
     if !config_pg_dir.exists() {
-        create_config_pg(config_dir);
+        create_config_pg(config_pg_dir);
         return false;
     }
     if !config_ch_dir.exists() {
@@ -75,8 +75,7 @@ pub fn get_ch() -> String {
 }
 
 fn create_config_pg(dir: &Path) {
-    let mut path = PathBuf::from(dir);
-    path.push("pg_conf.json");
+
     match serde_json::to_string_pretty(&PgConf {
         host: String::from("xxx"),
         port: 0,
@@ -84,7 +83,7 @@ fn create_config_pg(dir: &Path) {
         pswd: String::from("xxx"),
         dbname: String::from("xxx"),
     }) {
-        Ok(json) => match File::create(path) {
+        Ok(json) => match File::create(dir) {
             Ok(mut file) => {
                 file.write_all(json.as_bytes())
                     .map_err(|e| println!("Could not write to PostgreSQL config file : {:?}", e))
@@ -100,15 +99,13 @@ fn create_config_pg(dir: &Path) {
 }
 
 fn create_config_ch(dir: &Path) {
-    let mut path = PathBuf::from(dir);
-    path.push("ch_conf.json");
     match serde_json::to_string_pretty(&ChConf {
         host: String::from("xxx"),
         port: 0,
         user: String::from("xxx"),
         pswd: String::from("xxx"),
     }) {
-        Ok(json) => match File::create(path) {
+        Ok(json) => match File::create(dir) {
             Ok(mut file) => {
                 file.write_all(json.as_bytes())
                     .map_err(|e| println!("Could not write to Clickhouse config file : {:?}", e))
