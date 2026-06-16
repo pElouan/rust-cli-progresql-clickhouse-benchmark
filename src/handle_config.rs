@@ -23,25 +23,32 @@ struct ChConf{
 
 pub fn check_config() -> bool{
     let config_dir = Path::new("configs"); // this could eventually be handled via arguments to allow users to move the config folder if needed
+    let config_pg_dir = Path::new("configs/pg_conf.json");
+    let config_ch_dir = Path::new("configs/ch_conf.json");
     if !config_dir.exists() {
         match fs::create_dir_all(config_dir) {
             Ok(_) => {
                 println!("Created the config_dir at {:?}", config_dir);
                 create_config_ch(config_dir);
-                println!("a");
                 create_config_pg(config_dir);
         },
             Err(e) => println!("Error creating the config directory : {:?}", e),
         }
         return false
     }
-    // todo : check if the config files exist, and if not, create them
+    if !config_pg_dir.exists(){ create_config_pg(config_dir); return false}
+    if !config_ch_dir.exists(){ create_config_ch(config_dir); return false}
     true
 }
 
 
 pub fn get_pg() -> String {
-    return "a".to_string() // ignore for now
+
+    let json = read_conf(Path::new("pg_conf.json"));
+    match serde_json::from_str::<PgConf>(&json){
+        Ok(conf) => {println!("{:?}", conf); format!("host={} port={} user={} password='{}' dbname='{}'", conf.host, conf.port, conf.user, conf.pswd, conf.dbname)},
+        Err(e) => {println!("Could not create struct from pg config :  {:?}", e); "".to_string()}
+    }
 }
 
 
@@ -74,5 +81,15 @@ fn create_config_ch(dir: &Path){
         }
     },
     Err(e) => println!("Could not create serialize Clickhouse default config : {:?}", e),
+    }
+}
+
+fn read_conf(dir: &Path) -> String {
+    let mut path = PathBuf::from("configs/");
+    path.push(dir);
+    match fs::read_to_string(path){
+        Ok(r) => r,
+        Err(e) => {println!("Error reading config file :  {:?}", e); "".to_string()}
+
     }
 }

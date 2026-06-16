@@ -13,12 +13,10 @@ pub mod handle_config;
 fn main() {
     if !handle_config::check_config(){println!("\nCreated the default config files. Please set-them up then run again."); return;}
 
-
     let args = handle_args::get_arguments();
     let run_num: u32 = handle_args::get_run_num(args.clone());
     let engine = handle_args::get_engine(args.clone());
     let mut quervec: Vec<QueryResults> = Vec::new(); // obligatory to ensure display_as_table handles single engine & Both engines at once
-    handle_config::check_config();
     match engine {
         handle_databases::Engine::Postgres => {
             match handle_queries::exec_pg(run_num) {
