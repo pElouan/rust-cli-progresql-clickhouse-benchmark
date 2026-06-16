@@ -55,7 +55,7 @@ fn lpe_query_ch(ch_client: &mut ureq::Agent, nb: u32, url: &String) -> Duration 
         let timer: Instant = Instant::now();
         match ch_client.post(url).send(
             "SELECT endpoint,        round(avg(duration_ms)) AS avg_ms,        \
-             quantile(0.95)(duration_ms) AS p95_ms FROM logs GROUP BY endpoint ORDER BY p95_ms \
+             quantileExact(0.95)(duration_ms) AS p95_ms FROM logs GROUP BY endpoint ORDER BY p95_ms \
              DESC;",
         ) {
             Ok(_rows) => {
