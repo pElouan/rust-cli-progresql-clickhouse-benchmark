@@ -46,10 +46,21 @@ pub fn get_pg() -> String {
 
     let json = read_conf(Path::new("pg_conf.json"));
     match serde_json::from_str::<PgConf>(&json){
-        Ok(conf) => {println!("{:?}", conf); format!("host={} port={} user={} password='{}' dbname='{}'", conf.host, conf.port, conf.user, conf.pswd, conf.dbname)},
+        Ok(conf) => format!("host={} port={} user={} password='{}' dbname='{}'", conf.host, conf.port, conf.user, conf.pswd, conf.dbname),
         Err(e) => {println!("Could not create struct from pg config :  {:?}", e); "".to_string()}
     }
 }
+
+
+pub fn get_ch() -> String {
+
+    let json = read_conf(Path::new("ch_conf.json"));
+    match serde_json::from_str::<ChConf>(&json){
+        Ok(conf) => format!("http://{}:{}@{}:{}/", conf.user, conf.pswd, conf.host, conf.port),
+        Err(e) => {println!("Could not create struct from ch config :  {:?}", e); "".to_string()}
+    }
+}
+
 
 
 fn create_config_pg(dir: &Path){

@@ -1,6 +1,6 @@
 use postgres::{Client, NoTls};
 use std::fmt;
-use crate::handle_config::get_pg;
+use crate::handle_config::{get_pg, get_ch};
 
 #[derive(Debug)]
 pub enum Engine {
@@ -31,10 +31,10 @@ pub fn connect_psg() -> Result<Client, postgres::Error> {
 
 
 
-
 pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {
     let agent = ureq::agent();
-    match agent.get("http://localhost:8123/").call() {
+    let url = get_ch();
+    match agent.get(url).call() {
         Ok(_) => Ok(agent),
         Err(e) => {
             println!("Connection error (clickhouse) : {:?}", e);
