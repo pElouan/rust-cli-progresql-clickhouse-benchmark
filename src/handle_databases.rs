@@ -1,6 +1,6 @@
+use crate::handle_config::{get_ch, get_pg};
 use postgres::{Client, NoTls};
 use std::fmt;
-use crate::handle_config::{get_pg, get_ch};
 
 #[derive(Debug)]
 pub enum Engine {
@@ -21,15 +21,9 @@ impl fmt::Display for Engine {
 
 pub fn connect_psg() -> Result<Client, postgres::Error> {
     let params = get_pg();
-    let client = Client::connect(
-        &params,
-        NoTls,
-    );
+    let client = Client::connect(&params, NoTls);
     client
 }
-
-
-
 
 pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {
     let agent = ureq::agent();

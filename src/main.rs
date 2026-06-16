@@ -1,17 +1,19 @@
 use crate::handle_results::QueryResults;
 pub mod conversion_handlers;
 mod handle_args;
+pub mod handle_config;
 mod handle_databases;
 pub mod handle_queries;
 pub mod handle_results;
 pub mod handle_times;
 pub mod queries_ch;
 pub mod queries_pg;
-pub mod handle_config;
-
 
 fn main() {
-    if !handle_config::check_config(){println!("\nCreated the default config files. Please set-them up then run again."); return;}
+    if !handle_config::check_config() {
+        println!("\nCreated the default config files. Please set-them up then run again.");
+        return;
+    }
 
     let args = handle_args::get_arguments();
     let run_num: u32 = handle_args::get_run_num(args.clone());
