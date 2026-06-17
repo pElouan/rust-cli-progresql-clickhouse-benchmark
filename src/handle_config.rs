@@ -50,7 +50,7 @@ pub fn check_config() -> bool {
 }
 
 pub fn get_pg_conf() -> String {
-    let json = read_conf(Path::new("pg_conf.json"));
+    let json = read_conf(Path::new(CONFIG_PG_DIR));
     match serde_json::from_str::<PgConf>(&json) {
         Ok(conf) => format!(
             "host={} port={} user={} password='{}' dbname='{}'",

@@ -32,7 +32,7 @@ impl fmt::Display for Engine {
 
 pub fn connect_psg() -> Result<Client, postgres::Error> {
     let params = get_pg_conf();
-    
+
     Client::connect(&params, NoTls)
 }
 
