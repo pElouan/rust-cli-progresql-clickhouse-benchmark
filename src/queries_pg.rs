@@ -1,11 +1,17 @@
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use crate::conversion_handlers;
 use crate::handle_results::QueryResults;
 use crate::handle_times::*;
 
 // could be moved to another file for clarity purposes
-pub fn execute_pg_queries(pglclient: &mut postgres::Client, nb: u32) -> QueryResults {
+pub fn execute_pg_queries(
+    pglclient: &mut postgres::Client,
+    nb: u32,
+) -> QueryResults {
     let count_per_level =
         round_f64_3dec(conversion_handlers::dur_to_f64(cpl_query_pg(pglclient, nb)));
     let errors_per_hour =
@@ -26,7 +32,10 @@ pub fn execute_pg_queries(pglclient: &mut postgres::Client, nb: u32) -> QueryRes
 }
 
 // all of this can be improved with a generic "query_pg" function
-fn point_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
+fn point_query_pg(
+    pgl_client: &mut postgres::Client,
+    nb: u32,
+) -> Duration {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
@@ -47,7 +56,10 @@ fn point_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
     find_median(times)
 }
 
-fn lpe_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
+fn lpe_query_pg(
+    pgl_client: &mut postgres::Client,
+    nb: u32,
+) -> Duration {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
@@ -70,7 +82,10 @@ fn lpe_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
     find_median(times)
 }
 
-fn eph_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
+fn eph_query_pg(
+    pgl_client: &mut postgres::Client,
+    nb: u32,
+) -> Duration {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
@@ -92,7 +107,10 @@ fn eph_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
     find_median(times)
 }
 
-fn cpl_query_pg(pgl_client: &mut postgres::Client, nb: u32) -> Duration {
+fn cpl_query_pg(
+    pgl_client: &mut postgres::Client,
+    nb: u32,
+) -> Duration {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();

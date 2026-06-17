@@ -1,6 +1,11 @@
-use std::env::{self};
+use std::env::{
+    self,
+};
 
-use crate::{conversion_handlers, handle_databases};
+use crate::{
+    conversion_handlers,
+    handle_databases,
+};
 
 pub fn get_arguments() -> Vec<String> {
     let arguments: Vec<String> = env::args().collect();

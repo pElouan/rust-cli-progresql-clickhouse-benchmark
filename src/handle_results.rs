@@ -1,9 +1,11 @@
-use crate::handle_times::round_f64_3dec;
-use chrono::prelude::*;
-use serde::Serialize;
 use std::fs;
 use std::path::Path;
+
+use chrono::prelude::*;
+use serde::Serialize;
 use tabled::Tabled;
+
+use crate::handle_times::round_f64_3dec;
 #[derive(Tabled, Serialize, Clone)]
 pub struct QueryResults {
     pub engine: String,

@@ -1,9 +1,12 @@
-use serde::{Deserialize, Serialize};
-use std::fmt::format;
 use std::fs;
 use std::fs::*;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+
+use serde::{
+    Deserialize,
+    Serialize,
+};
 #[derive(Debug, Serialize, Deserialize)]
 struct PgConf {
     host: String,
@@ -20,33 +23,33 @@ struct ChConf {
     pswd: String,
 }
 
+pub static CONFIG_PG_DIR: &str = "configs/pg_conf.json";
+pub static CONFIG_CH_DIR: &str = "configs/ch_conf.json";
+
 pub fn check_config() -> bool {
+    let mut config_exists: bool = true;
     let config_dir = Path::new("configs"); // this could eventually be handled via arguments to allow users to move the config folder if needed
-    let config_pg_dir = Path::new("configs/pg_conf.json");
-    let config_ch_dir = Path::new("configs/ch_conf.json");
     if !config_dir.exists() {
         match fs::create_dir_all(config_dir) {
             Ok(_) => {
                 println!("Created the config_dir at {:?}", config_dir);
-                create_config_ch(config_ch_dir);
-                create_config_pg(config_pg_dir);
             }
             Err(e) => println!("Error creating the config directory : {:?}", e),
         }
-        return false;
+        config_exists = false;
     }
-    if !config_pg_dir.exists() {
-        create_config_pg(config_pg_dir);
-        return false;
+    if !(Path::new(CONFIG_PG_DIR).exists()) {
+        create_config_pg(CONFIG_PG_DIR);
+        config_exists = false;
     }
-    if !config_ch_dir.exists() {
-        create_config_ch(config_dir);
-        return false;
+    if !(Path::new(CONFIG_CH_DIR).exists()) {
+        create_config_ch(CONFIG_CH_DIR);
+        config_exists = false;
     }
-    true
+    config_exists
 }
 
-pub fn get_pg() -> String {
+pub fn get_pg_conf() -> String {
     let json = read_conf(Path::new("pg_conf.json"));
     match serde_json::from_str::<PgConf>(&json) {
         Ok(conf) => format!(
@@ -60,8 +63,8 @@ pub fn get_pg() -> String {
     }
 }
 
-pub fn get_ch() -> String {
-    let json = read_conf(Path::new("ch_conf.json"));
+pub fn get_ch_conf() -> String {
+    let json = read_conf(Path::new(CONFIG_CH_DIR));
     match serde_json::from_str::<ChConf>(&json) {
         Ok(conf) => format!(
             "http://{}:{}@{}:{}/",
@@ -74,8 +77,7 @@ pub fn get_ch() -> String {
     }
 }
 
-fn create_config_pg(dir: &Path) {
-
+fn create_config_pg(dir: &str) {
     match serde_json::to_string_pretty(&PgConf {
         host: String::from("xxx"),
         port: 0,
@@ -98,7 +100,7 @@ fn create_config_pg(dir: &Path) {
     }
 }
 
-fn create_config_ch(dir: &Path) {
+fn create_config_ch(dir: &str) {
     match serde_json::to_string_pretty(&ChConf {
         host: String::from("xxx"),
         port: 0,
@@ -121,9 +123,7 @@ fn create_config_ch(dir: &Path) {
 }
 
 fn read_conf(dir: &Path) -> String {
-    let mut path = PathBuf::from("configs/");
-    path.push(dir);
-    match fs::read_to_string(path) {
+    match fs::read_to_string(dir) {
         Ok(r) => r,
         Err(e) => {
             println!("Error reading config file :  {:?}", e);
