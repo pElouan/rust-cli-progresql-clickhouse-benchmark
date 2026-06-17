@@ -13,11 +13,9 @@ pub fn find_median(times_vec: Vec<Duration>) -> Duration {
     if !times_vec.is_empty() {
         let len = times_vec.len();
         if len.is_multiple_of(2) && len != 2 {
-            let med = times_vec[len / 2 + 1];
-            med
+            times_vec[len / 2 + 1]
         } else {
-            let med = times_vec[len / 2];
-            med
+            times_vec[len / 2]
         }
     } else {
         Duration::from_secs(0)

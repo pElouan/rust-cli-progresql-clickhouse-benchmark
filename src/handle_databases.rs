@@ -32,8 +32,8 @@ impl fmt::Display for Engine {
 
 pub fn connect_psg() -> Result<Client, postgres::Error> {
     let params = get_pg_conf();
-    let client = Client::connect(&params, NoTls);
-    client
+    
+    Client::connect(&params, NoTls)
 }
 
 pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {
