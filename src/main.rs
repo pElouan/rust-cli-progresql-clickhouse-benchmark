@@ -15,9 +15,8 @@ fn main() {
         return;
     }
 
-    let args = handle_args::get_arguments();
-    let run_num: u32 = handle_args::get_run_num(args.clone());
-    let engine = handle_args::get_engine(args.clone());
+    let run_num: u32 = handle_args::get_run_num();
+    let engine = handle_args::get_engine();
     let mut quervec: Vec<QueryResults> = Vec::new(); // obligatory to ensure display_as_table handles single engine & Both engines at once
     match engine {
         handle_databases::Engine::Postgres => {
