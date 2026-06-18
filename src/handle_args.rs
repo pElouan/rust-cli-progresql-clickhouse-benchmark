@@ -43,6 +43,4 @@ static ARGUMENTS: LazyLock<Args> = LazyLock::new(Args::parse);
 
 pub fn get_run_num() -> u32 { ARGUMENTS.runs }
 
-pub fn get_engine() -> handle_databases::Engine {
-    handle_databases::Engine::from(ARGUMENTS.engine)
-}
+pub fn get_engine() -> handle_databases::Engine { handle_databases::Engine::from(ARGUMENTS.engine) }

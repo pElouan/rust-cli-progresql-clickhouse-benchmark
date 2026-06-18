@@ -4,7 +4,6 @@ pub fn handle_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
     if !times_vec.is_empty() {
         times_vec.remove(0);
         times_vec.sort();
-        println!("Query times: {:?}", times_vec);
     }
     times_vec
 }
