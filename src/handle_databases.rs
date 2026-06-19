@@ -1,4 +1,7 @@
 use std::fmt;
+use clap::{
+    ValueEnum,
+};
 
 use postgres::{
     Client,
@@ -10,7 +13,7 @@ use crate::handle_config::{
     get_pg_conf,
 };
 
-#[derive(Debug)]
+#[derive(ValueEnum, Clone, Copy, Debug)]
 pub enum Engine {
     Postgres,
     Clickhouse,
