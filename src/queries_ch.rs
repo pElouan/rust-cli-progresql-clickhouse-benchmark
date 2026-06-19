@@ -22,18 +22,17 @@ pub fn execute_ch_queries(
     let errors_per_hour = round_f64_3dec(conversion_handlers::dur_to_f64(eph_query_ch(
         ch_agent, nb, &url,
     )));
-    let latency_per_endpoint = round_f64_3dec(conversion_handlers::dur_to_f64(lpe_query_ch(
+    let point_lookup = round_f64_3dec(conversion_handlers::dur_to_f64(point_query_ch(
         ch_agent, nb, &url,
     )));
-    let ninefive_per_handpoint: f64 = round_f64_3dec(conversion_handlers::dur_to_f64(
-        point_query_ch(ch_agent, nb, &url),
+    let ninefive_per_handpoint: f64 = round_f64_3dec(conversion_handlers::dur_to_f64(lpe_query_ch(ch_agent, nb, &url),
     ));
     let quer_resul: QueryResults = QueryResults {
         engine: String::from("Clickhouse"),
         count_per_level,
         errors_per_hour,
-        p95_per_endpoint: latency_per_endpoint,
-        point_lookup: ninefive_per_handpoint,
+        point_lookup,
+        p95_per_endpoint : ninefive_per_handpoint,
     };
     quer_resul
 }
@@ -72,9 +71,7 @@ fn lpe_query_ch(
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
         match ch_client.post(url).send(
-            "SELECT endpoint,        round(avg(duration_ms)) AS avg_ms,        \
-             quantileExact(0.95)(duration_ms) AS p95_ms FROM logs GROUP BY endpoint ORDER BY \
-             p95_ms DESC;",
+            "SELECT endpoint, round(avg(duration_ms)) AS avg_ms, quantileExact(0.95)(duration_ms) AS p95_ms FROM logs GROUP BY endpoint ORDER BY p95_ms DESC;",
         ) {
             Ok(_rows) => {
                 times.push(timer.elapsed());
@@ -98,8 +95,7 @@ fn eph_query_ch(
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
         match ch_client.post(url).send(
-            "SELECT toStartOfHour(ts) AS hour, count(*) AS errors FROM logs WHERE level = 'ERROR' \
-             GROUP BY hour ORDER BY hour;",
+            "SELECT toStartOfHour(ts) AS hour, count(*) AS errors FROM logs WHERE level = 'ERROR' GROUP BY hour ORDER BY hour;",
         ) {
             Ok(_rows) => {
                 times.push(timer.elapsed());

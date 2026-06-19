@@ -20,17 +20,17 @@ pub fn execute_pg_queries(
         round_f64_3dec(conversion_handlers::dur_to_f64(cpl_query_pg(pglclient, nb)));
     let errors_per_hour =
         round_f64_3dec(conversion_handlers::dur_to_f64(eph_query_pg(pglclient, nb)));
-    let latency_per_endpoint =
-        round_f64_3dec(conversion_handlers::dur_to_f64(lpe_query_pg(pglclient, nb)));
-    let ninefive_per_handpoint = round_f64_3dec(conversion_handlers::dur_to_f64(point_query_pg(
+    let point_lookup =
+        round_f64_3dec(conversion_handlers::dur_to_f64(point_query_pg(pglclient, nb)));
+    let ninefive_per_handpoint = round_f64_3dec(conversion_handlers::dur_to_f64(npe_query_pg(
         pglclient, nb,
     )));
     let quer_resul: QueryResults = QueryResults {
         engine: String::from("PostgreSQL"),
         count_per_level,
         errors_per_hour,
-        p95_per_endpoint: latency_per_endpoint,
-        point_lookup: ninefive_per_handpoint,
+        p95_per_endpoint: ninefive_per_handpoint,
+        point_lookup,
     };
     quer_resul
 }
@@ -60,7 +60,7 @@ fn point_query_pg(
     find_median(times)
 }
 
-fn lpe_query_pg(
+fn npe_query_pg(
     pgl_client: &mut postgres::Client,
     nb: u32,
 ) -> Duration {
@@ -68,12 +68,10 @@ fn lpe_query_pg(
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
         match pgl_client.query(
-            "SELECT endpoint,        round(avg(duration_ms)) AS avg_ms,        \
-             percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_ms FROM logs GROUP \
-             BY endpoint ORDER BY p95_ms DESC;",
+            " SELECT endpoint, round(avg(duration_ms)) AS avg_ms, percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_ms FROM logs GROUP BY endpoint ORDER BY p95_ms DESC;",
             &[],
         ) {
-            Ok(_rows) => {
+            Ok(_rows) => { 
                 times.push(timer.elapsed());
             }
             Err(err) => {
@@ -94,8 +92,7 @@ fn eph_query_pg(
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
         match pgl_client.query(
-            "SELECT date_trunc('hour', ts) AS hour, count(*) AS errors FROM logs WHERE level = \
-             'ERROR' GROUP BY hour ORDER BY hour;",
+            "SELECT date_trunc('hour', ts) AS hour, count(*) AS errors FROM logs WHERE level = 'ERROR' GROUP BY hour ORDER BY hour;",
             &[],
         ) {
             Ok(_rows) => {
