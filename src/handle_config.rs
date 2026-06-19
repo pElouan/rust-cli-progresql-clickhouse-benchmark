@@ -93,9 +93,7 @@ fn create_config_pg(dir: &str) {
             }
             Err(e) => println!("Could not create PostgreSQL config file : {e:?}"),
         },
-        Err(e) => println!(
-            "Could not create serialize PostgreSQL default config : {e:?}"
-        ),
+        Err(e) => println!("Could not create serialize PostgreSQL default config : {e:?}"),
     }
 }
 
@@ -114,9 +112,7 @@ fn create_config_ch(dir: &str) {
             }
             Err(e) => println!("Could not create Clickhouse config file : {e:?}"),
         },
-        Err(e) => println!(
-            "Could not create serialize Clickhouse default config : {e:?}"
-        ),
+        Err(e) => println!("Could not create serialize Clickhouse default config : {e:?}"),
     }
 }
 

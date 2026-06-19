@@ -5,7 +5,11 @@ use std::time::{
 
 use crate::conversion_handlers;
 use crate::handle_results::QueryResults;
-use crate::handle_times::{round_f64_3dec, handle_times, find_median};
+use crate::handle_times::{
+    find_median,
+    handle_times,
+    round_f64_3dec,
+};
 
 // could be moved to another file for clarity purposes
 pub fn execute_pg_queries(

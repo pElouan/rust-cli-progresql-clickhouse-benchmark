@@ -5,7 +5,11 @@ use std::time::{
 
 use crate::conversion_handlers;
 use crate::handle_results::QueryResults;
-use crate::handle_times::{round_f64_3dec, handle_times, find_median};
+use crate::handle_times::{
+    find_median,
+    handle_times,
+    round_f64_3dec,
+};
 
 pub fn execute_ch_queries(
     ch_agent: &ureq::Agent,
