@@ -1,6 +1,6 @@
 use postgres::Error;
 
-use crate::handle_results::*;
+use crate::handle_results::QueryResults;
 use crate::{
     handle_databases,
     queries_ch,

@@ -5,7 +5,7 @@ use std::time::{
 
 use crate::conversion_handlers;
 use crate::handle_results::QueryResults;
-use crate::handle_times::*;
+use crate::handle_times::{round_f64_3dec, handle_times, find_median};
 
 pub fn execute_ch_queries(
     ch_agent: &ureq::Agent,
@@ -50,7 +50,7 @@ fn point_query_ch(
                 times.push(timer.elapsed());
             }
             Err(err) => {
-                eprintln!("Query error: {:?}", err);
+                eprintln!("Query error: {err:?}");
                 break;
             }
         }
@@ -76,7 +76,7 @@ fn lpe_query_ch(
                 times.push(timer.elapsed());
             }
             Err(err) => {
-                eprintln!("Query error: {:?}", err);
+                eprintln!("Query error: {err:?}");
                 break;
             }
         }
@@ -101,7 +101,7 @@ fn eph_query_ch(
                 times.push(timer.elapsed());
             }
             Err(err) => {
-                eprintln!("Query error: {:?}", err);
+                eprintln!("Query error: {err:?}");
                 break;
             }
         }
@@ -126,7 +126,7 @@ fn cpl_query_ch(
                 times.push(timer.elapsed());
             }
             Err(err) => {
-                eprintln!("Query error: {:?}", err);
+                eprintln!("Query error: {err:?}");
                 break;
             }
         }

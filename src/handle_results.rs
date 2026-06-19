@@ -28,7 +28,7 @@ pub fn display_as_table(mut times: Vec<QueryResults>) {
     }
 
     let table_toprint = tabled::Table::new(times);
-    println!("{}", table_toprint);
+    println!("{table_toprint}");
 }
 
 pub fn write_to_csv(
@@ -42,7 +42,7 @@ pub fn write_to_csv(
     }
 
     wtr.flush()?;
-    println!("Results written to {}", filename);
+    println!("Results written to {filename}");
     Ok(())
 }
 
@@ -52,10 +52,10 @@ pub fn get_file_name() -> String {
     if !output_dir.exists() {
         match fs::create_dir_all(output_dir) {
             Ok(_) => (),
-            Err(e) => println!("Error creating the output directory : {:?}", e),
+            Err(e) => println!("Error creating the output directory : {e:?}"),
         }
     }
 
     let date_as_string = Utc::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-    format!("output/{}.csv", date_as_string)
+    format!("output/{date_as_string}.csv")
 }
