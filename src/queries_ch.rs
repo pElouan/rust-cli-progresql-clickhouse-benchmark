@@ -8,7 +8,7 @@ use crate::handle_results::QueryResults;
 use crate::handle_times::*;
 
 pub fn execute_ch_queries(
-    ch_agent: &mut ureq::Agent,
+    ch_agent: &ureq::Agent,
     nb: u32,
     url: String,
 ) -> QueryResults {
@@ -35,7 +35,7 @@ pub fn execute_ch_queries(
 }
 
 fn point_query_ch(
-    ch_client: &mut ureq::Agent,
+    ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
 ) -> Duration {
@@ -60,7 +60,7 @@ fn point_query_ch(
 }
 
 fn lpe_query_ch(
-    ch_client: &mut ureq::Agent,
+    ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
 ) -> Duration {
@@ -86,7 +86,7 @@ fn lpe_query_ch(
 }
 
 fn eph_query_ch(
-    ch_client: &mut ureq::Agent,
+    ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
 ) -> Duration {
@@ -111,7 +111,7 @@ fn eph_query_ch(
 }
 
 fn cpl_query_ch(
-    ch_client: &mut ureq::Agent,
+    ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
 ) -> Duration {

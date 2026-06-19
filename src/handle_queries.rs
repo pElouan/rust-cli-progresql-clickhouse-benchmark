@@ -1,6 +1,5 @@
 use postgres::Error;
 
-use crate::handle_config::get_ch_conf;
 use crate::handle_results::*;
 use crate::{
     handle_databases,
@@ -17,19 +16,17 @@ pub fn exec_pg(run_num: u32) -> Result<QueryResults, Error> {
             Ok(queriesresult)
         }
 
-        Err(err) => Err(err)
+        Err(err) => Err(err),
     }
 }
 
 pub fn exec_ch(run_num: u32) -> Result<QueryResults, ureq::Error> {
-    let clickhouse_agent = handle_databases::connect_clickhouse();
-    match clickhouse_agent {
-        Ok(mut agent) => {
-            let queriesresult = queries_ch::execute_ch_queries(&mut agent, run_num, get_ch_conf());
+    let clickhouse_connection = handle_databases::connect_clickhouse();
+    match clickhouse_connection {
+        Ok(client) => {
+            let queriesresult = queries_ch::execute_ch_queries(&client.agent, run_num, client.url);
             Ok(queriesresult)
         }
-        Err(err) => {
-            Err(err)
-        }
+        Err(err) => Err(err),
     }
 }

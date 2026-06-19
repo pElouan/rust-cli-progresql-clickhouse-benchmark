@@ -11,6 +11,11 @@ use crate::handle_config::{
     get_pg_conf,
 };
 
+pub struct ClickhouseClient {
+    pub agent: ureq::Agent,
+    pub url: String,
+}
+
 #[derive(ValueEnum, Clone, Copy, Debug)]
 pub enum Engine {
     Postgres,
@@ -36,14 +41,13 @@ pub fn connect_psg() -> Result<Client, postgres::Error> {
     Client::connect(&params, NoTls)
 }
 
-pub fn connect_clickhouse() -> Result<ureq::Agent, ureq::Error> {
-    let agent = ureq::agent();
+pub fn connect_clickhouse() -> Result<ClickhouseClient, ureq::Error> {
     let url = get_ch_conf();
-    match agent.get(url).call() {
-        Ok(_) => Ok(agent),
-        Err(e) => {
-            println!("Connection error (clickhouse) : {:?}", e);
-            Err(e)
-        }
-    }
+    let agent = ureq::agent();
+
+    let _ = agent.get(&url).call()?; // returns an ureq::Error if the clickhouse server is down, which prevents the program from running execute_ch_queries
+    Ok(ClickhouseClient {
+        agent,
+        url,
+    })
 }

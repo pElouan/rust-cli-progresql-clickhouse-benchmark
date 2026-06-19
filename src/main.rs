@@ -37,7 +37,7 @@ fn main() {
                 handle_results::display_as_table(quervec.clone());
                 let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
             }
-            Err(err) =>println!("Connection error (Clickhouse) : {:?}", err),
+            Err(err) => println!("Connection error (Clickhouse) : {:?}", err),
         },
 
         handle_databases::Engine::Both => {
@@ -51,7 +51,7 @@ fn main() {
                 Ok(res) => {
                     quervec.push(res);
                 }
-            Err(err) =>println!("Connection error (Clickhouse) : {:?}", err),
+                Err(err) => println!("Connection error (Clickhouse) : {:?}", err),
             }
 
             handle_results::display_as_table(quervec.clone());
