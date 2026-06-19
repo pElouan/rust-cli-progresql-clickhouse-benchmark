@@ -45,6 +45,7 @@ cargo run -- --engine both --runs 3
 Results written to output/2026-06-18_14-44-59.csv
 ```
 ### Todo
+- [ ] Also log the lowest and highest time a query took
 - [ ] Support for custom queries instead of using a pre-set
 - [ ] Uploading the specs of the servers the benchmark ran on as well as the results
 - [ ] Displaying "err" instead of "0" and/or "inf" upon query failure
