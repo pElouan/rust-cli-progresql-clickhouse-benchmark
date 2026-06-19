@@ -15,11 +15,11 @@ ureq = "3.3.0"
 
 
 
-[workspace.lints.rust]
+[lints.rust]
 warnings = "deny"
 unsafe_code = "deny"
 
-[workspace.lints.clippy]
+[lints.clippy]
 uninlined_format_args = "deny"
 missing_assert_message = "deny"
 self_named_module_files = "deny"
