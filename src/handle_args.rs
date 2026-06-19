@@ -1,10 +1,10 @@
 use std::sync::LazyLock;
 
-use clap::{
-    Parser,
-};
+use clap::Parser;
 
-use crate::handle_databases::{self};
+use crate::handle_databases::{
+    self,
+};
 
 #[derive(Parser)]
 #[command(name = "Database Benchmark CLI")]
@@ -20,10 +20,8 @@ pub struct Args {
     pub engine: handle_databases::Engine,
 }
 
-
-
 static ARGUMENTS: LazyLock<Args> = LazyLock::new(Args::parse);
 
 pub fn get_run_num() -> u32 { ARGUMENTS.runs }
 
-pub fn get_engine() -> handle_databases::Engine { ARGUMENTS.engine}
+pub fn get_engine() -> handle_databases::Engine { ARGUMENTS.engine }

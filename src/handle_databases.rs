@@ -1,8 +1,6 @@
 use std::fmt;
-use clap::{
-    ValueEnum,
-};
 
+use clap::ValueEnum;
 use postgres::{
     Client,
     NoTls,
