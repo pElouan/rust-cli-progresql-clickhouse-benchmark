@@ -34,7 +34,6 @@ pub fn execute_ch_queries(
     quer_resul
 }
 
-// all of this can be improved with a generic "query_pg" function
 fn point_query_ch(
     ch_client: &mut ureq::Agent,
     nb: u32,

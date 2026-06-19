@@ -17,10 +17,7 @@ pub fn exec_pg(run_num: u32) -> Result<QueryResults, Error> {
             Ok(queriesresult)
         }
 
-        Err(err) => {
-            println!("Connection error (PostgreSQL): {:?}", err);
-            Err(err)
-        }
+        Err(err) => Err(err)
     }
 }
 
@@ -32,7 +29,6 @@ pub fn exec_ch(run_num: u32) -> Result<QueryResults, ureq::Error> {
             Ok(queriesresult)
         }
         Err(err) => {
-            println!("Connection error (Clickhouse) : {:?}", err);
             Err(err)
         }
     }

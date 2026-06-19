@@ -27,7 +27,7 @@ fn main() {
                     handle_results::display_as_table(quervec.clone());
                     let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
                 }
-                Err(_err) => (),
+                Err(err) => println!("Connection error (PostgreSQL): {:?}", err),
             }
         }
 
@@ -37,23 +37,21 @@ fn main() {
                 handle_results::display_as_table(quervec.clone());
                 let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
             }
-            Err(_err) => (),
+            Err(err) =>println!("Connection error (Clickhouse) : {:?}", err),
         },
 
         handle_databases::Engine::Both => {
             match handle_queries::exec_pg(run_num) {
-                // theoretically, this is useless, but just to be sure
                 Ok(res) => {
                     quervec.push(res);
                 }
-                Err(_err) => (),
+                Err(err) => println!("Connection error (PostgreSQL): {:?}", err),
             }
             match handle_queries::exec_ch(run_num) {
-                // theoretically, this is useless, but just to be sure
                 Ok(res) => {
                     quervec.push(res);
                 }
-                Err(_err) => (),
+            Err(err) =>println!("Connection error (Clickhouse) : {:?}", err),
             }
 
             handle_results::display_as_table(quervec.clone());
