@@ -17,13 +17,13 @@ fn main() {
 
     let run_num: u32 = handle_args::get_run_num();
     let engine = handle_args::get_engine();
-    let mut quervec: Vec<QueryResults> = Vec::new(); // obligatory to ensure display_as_table handles single engine & Both engines at once
+    let mut quervec: Vec<QueryResults> = Vec::new();
     match engine {
         handle_databases::Engine::Postgres => {
             match handle_queries::exec_pg(run_num) {
                 // theoretically, this is useless, but just to be sure
                 Ok(res) => {
-                    quervec.push(res);
+                    quervec.extend(res);
                     handle_results::display_as_table(quervec.clone());
                     let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
                 }
@@ -33,7 +33,7 @@ fn main() {
 
         handle_databases::Engine::Clickhouse => match handle_queries::exec_ch(run_num) {
             Ok(res) => {
-                quervec.push(res);
+                quervec.extend(res);
                 handle_results::display_as_table(quervec.clone());
                 let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
             }
@@ -43,17 +43,19 @@ fn main() {
         handle_databases::Engine::Both => {
             match handle_queries::exec_pg(run_num) {
                 Ok(res) => {
-                    quervec.push(res);
+                    quervec.extend(res);
                 }
                 Err(err) => println!("Connection error (PostgreSQL): {err:?}"),
             }
             match handle_queries::exec_ch(run_num) {
                 Ok(res) => {
-                    quervec.push(res);
+                    quervec.extend(res);
                 }
                 Err(err) => println!("Connection error (Clickhouse) : {err:?}"),
             }
-
+            if quervec.len() == 6 {
+                handle_times::create_ratios(&mut quervec)
+            }
             handle_results::display_as_table(quervec.clone());
             let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
         }

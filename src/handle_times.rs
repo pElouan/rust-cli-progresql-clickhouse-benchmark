@@ -1,6 +1,9 @@
 use std::time::Duration;
 
-pub fn handle_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
+use crate::conversion_handlers::round_f64_3dec;
+use crate::handle_results::QueryResults;
+
+fn sort_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
     if !times_vec.is_empty() {
         times_vec.remove(0);
         times_vec.sort();
@@ -8,7 +11,7 @@ pub fn handle_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
     times_vec
 }
 
-pub fn find_median(times_vec: Vec<Duration>) -> Duration {
+fn find_median(times_vec: &[Duration]) -> Duration {
     if !times_vec.is_empty() {
         let len = times_vec.len();
         times_vec[len / 2]
@@ -17,9 +20,55 @@ pub fn find_median(times_vec: Vec<Duration>) -> Duration {
     }
 }
 
-pub fn round_f64_3dec(mut time: f64) -> f64 {
-    time *= 1000.0;
-    (time.round()) / 1000.0
+fn find_longest(times_vec: &[Duration]) -> Duration {
+    if !times_vec.is_empty() {
+        let len = times_vec.len();
+        times_vec[len - 1]
+    } else {
+        Duration::from_secs(0)
+    }
+}
+
+fn find_shortest(times_vec: &[Duration]) -> Duration {
+    if !times_vec.is_empty() {
+        times_vec[0]
+    } else {
+        Duration::from_secs(0)
+    }
+}
+
+pub fn find_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
+    times_vec = sort_times(times_vec);
+    vec![
+        find_shortest(&times_vec),
+        find_median(&times_vec),
+        find_longest(&times_vec),
+    ]
+}
+
+pub fn create_ratios(times: &mut Vec<QueryResults>) {
+    let ratio_short: QueryResults = QueryResults {
+        label: String::from("Ratio Short (PGSQL / CH)"),
+        count_per_level: round_f64_3dec(times[0].count_per_level / times[3].count_per_level),
+        errors_per_hour: round_f64_3dec(times[0].errors_per_hour / times[3].errors_per_hour),
+        p95_per_endpoint: round_f64_3dec(times[0].p95_per_endpoint / times[3].p95_per_endpoint),
+        point_lookup: round_f64_3dec(times[0].point_lookup / times[3].point_lookup),
+    };
+    let ratio_med: QueryResults = QueryResults {
+        label: String::from("Ratio Med (PGSQL / CH)"),
+        count_per_level: round_f64_3dec(times[1].count_per_level / times[4].count_per_level),
+        errors_per_hour: round_f64_3dec(times[1].errors_per_hour / times[4].errors_per_hour),
+        p95_per_endpoint: round_f64_3dec(times[1].p95_per_endpoint / times[4].p95_per_endpoint),
+        point_lookup: round_f64_3dec(times[1].point_lookup / times[4].point_lookup),
+    };
+    let ratio_long: QueryResults = QueryResults {
+        label: String::from("Ratio Long (PGSQL / CH)"),
+        count_per_level: round_f64_3dec(times[2].count_per_level / times[5].count_per_level),
+        errors_per_hour: round_f64_3dec(times[2].errors_per_hour / times[5].errors_per_hour),
+        p95_per_endpoint: round_f64_3dec(times[2].p95_per_endpoint / times[5].p95_per_endpoint),
+        point_lookup: round_f64_3dec(times[2].point_lookup / times[5].point_lookup),
+    };
+    times.extend([ratio_short, ratio_med, ratio_long]);
 }
 
 #[cfg(test)]
@@ -36,14 +85,14 @@ mod test {
             Duration::from_millis(300),
             Duration::from_millis(400),
         ];
-        let median = find_median(times_vec);
+        let median = find_median(&times_vec);
         assert_eq!(median, Duration::from_millis(300));
     }
 
     #[test]
     fn test_find_median_even_two_elements() {
         let times_vec = vec![Duration::from_millis(100), Duration::from_millis(200)];
-        let median = find_median(times_vec);
+        let median = find_median(&times_vec);
         assert_eq!(median, Duration::from_millis(200));
     }
 
@@ -57,7 +106,7 @@ mod test {
             Duration::from_millis(500),
             Duration::from_millis(600),
         ];
-        let median = find_median(times_vec);
+        let median = find_median(&times_vec);
         assert_eq!(median, Duration::from_millis(400));
     }
 
@@ -68,7 +117,7 @@ mod test {
             Duration::from_millis(200),
             Duration::from_millis(300),
         ];
-        let median = find_median(times_vec);
+        let median = find_median(&times_vec);
         assert_eq!(median, Duration::from_millis(200));
     }
 
@@ -81,21 +130,21 @@ mod test {
             Duration::from_millis(400),
             Duration::from_millis(500),
         ];
-        let median = find_median(times_vec);
+        let median = find_median(&times_vec);
         assert_eq!(median, Duration::from_millis(300));
     }
 
     #[test]
     fn test_find_median_odd_single_element() {
         let times_vec = vec![Duration::from_millis(100)];
-        let median = find_median(times_vec);
+        let median = find_median(&times_vec);
         assert_eq!(median, Duration::from_millis(100));
     }
 
     #[test]
     fn test_find_median_empty_vector() {
         let times_vec: Vec<Duration> = vec![];
-        let median = find_median(times_vec);
+        let median = find_median(&times_vec);
         assert_eq!(median, Duration::from_secs(0));
     }
 }
