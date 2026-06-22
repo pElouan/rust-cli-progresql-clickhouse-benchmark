@@ -47,6 +47,7 @@ pub fn find_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
 }
 
 pub fn create_ratios(times: &mut Vec<QueryResults>) {
+    // could eventually handle short/long/med with a struct and refer to it that way
     let ratio_short: QueryResults = QueryResults {
         label: String::from("Ratio Short (PGSQL / CH)"),
         count_per_level: round_f64_3dec(times[0].count_per_level / times[3].count_per_level),

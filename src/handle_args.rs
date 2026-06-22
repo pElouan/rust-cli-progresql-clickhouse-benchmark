@@ -18,6 +18,13 @@ pub struct Args {
 
     #[arg(long, help = "Which databases should be used", default_value = "both")]
     pub engine: handle_databases::Engine,
+
+    #[arg(
+        long,
+        help = "Disables the display of a ratio between the two databases",
+        default_value_t = false
+    )]
+    pub noratio: bool,
 }
 
 static ARGUMENTS: LazyLock<Args> = LazyLock::new(Args::parse);
@@ -25,3 +32,5 @@ static ARGUMENTS: LazyLock<Args> = LazyLock::new(Args::parse);
 pub fn get_run_num() -> u32 { ARGUMENTS.runs }
 
 pub fn get_engine() -> handle_databases::Engine { ARGUMENTS.engine }
+
+pub fn ratio_disabled() -> bool { ARGUMENTS.noratio }

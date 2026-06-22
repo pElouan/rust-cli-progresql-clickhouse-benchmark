@@ -53,7 +53,7 @@ fn main() {
                 }
                 Err(err) => println!("Connection error (Clickhouse) : {err:?}"),
             }
-            if quervec.len() == 6 {
+            if quervec.len() == 6 && !handle_args::ratio_disabled() {
                 handle_times::create_ratios(&mut quervec)
             }
             handle_results::display_as_table(quervec.clone());
