@@ -1,7 +1,14 @@
 use std::time::Duration;
 
 use crate::conversion_handlers::round_f64_3dec;
+use crate::handle_args;
 use crate::handle_results::TableRow;
+
+pub struct QueryResults {
+    pub shortest: Option<Duration>,
+    pub median: Duration,
+    pub longest: Option<Duration>,
+}
 
 fn sort_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
     if !times_vec.is_empty() {
@@ -37,39 +44,61 @@ fn find_shortest(times_vec: &[Duration]) -> Duration {
     }
 }
 
-pub fn find_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
+pub fn find_times(mut times_vec: Vec<Duration>) -> QueryResults {
     times_vec = sort_times(times_vec);
-    vec![
-        find_shortest(&times_vec),
-        find_median(&times_vec),
-        find_longest(&times_vec),
-    ]
+
+    let mut quer_res = QueryResults {
+        shortest: None,
+        median: find_median(&times_vec),
+        longest: None,
+    };
+
+    if !handle_args::sl_disabled() {
+        quer_res.shortest = Some(find_shortest(&times_vec));
+        quer_res.longest = Some(find_longest(&times_vec));
+    }
+    quer_res
 }
 
 pub fn create_ratios(times: &mut Vec<TableRow>) {
     // could eventually handle short/long/med with a struct and refer to it that way
-    let ratio_short: TableRow = TableRow {
-        label: String::from("Ratio Short (PGSQL / CH)"),
-        count_per_level: round_f64_3dec(times[0].count_per_level / times[3].count_per_level),
-        errors_per_hour: round_f64_3dec(times[0].errors_per_hour / times[3].errors_per_hour),
-        p95_per_endpoint: round_f64_3dec(times[0].p95_per_endpoint / times[3].p95_per_endpoint),
-        point_lookup: round_f64_3dec(times[0].point_lookup / times[3].point_lookup),
-    };
-    let ratio_med: TableRow = TableRow {
-        label: String::from("Ratio Med (PGSQL / CH)"),
-        count_per_level: round_f64_3dec(times[1].count_per_level / times[4].count_per_level),
-        errors_per_hour: round_f64_3dec(times[1].errors_per_hour / times[4].errors_per_hour),
-        p95_per_endpoint: round_f64_3dec(times[1].p95_per_endpoint / times[4].p95_per_endpoint),
-        point_lookup: round_f64_3dec(times[1].point_lookup / times[4].point_lookup),
-    };
-    let ratio_long: TableRow = TableRow {
-        label: String::from("Ratio Long (PGSQL / CH)"),
-        count_per_level: round_f64_3dec(times[2].count_per_level / times[5].count_per_level),
-        errors_per_hour: round_f64_3dec(times[2].errors_per_hour / times[5].errors_per_hour),
-        p95_per_endpoint: round_f64_3dec(times[2].p95_per_endpoint / times[5].p95_per_endpoint),
-        point_lookup: round_f64_3dec(times[2].point_lookup / times[5].point_lookup),
-    };
-    times.extend([ratio_short, ratio_med, ratio_long]);
+
+    if !handle_args::sl_disabled() {
+        let ratio_med: TableRow = TableRow {
+            // todo
+            label: String::from("Ratio Med (PGSQL / CH)"),
+            count_per_level: round_f64_3dec(times[1].count_per_level / times[4].count_per_level),
+            errors_per_hour: round_f64_3dec(times[1].errors_per_hour / times[4].errors_per_hour),
+            p95_per_endpoint: round_f64_3dec(times[1].p95_per_endpoint / times[4].p95_per_endpoint),
+            point_lookup: round_f64_3dec(times[1].point_lookup / times[4].point_lookup),
+        };
+
+        let ratio_short: TableRow = TableRow {
+            label: String::from("Ratio Short (PGSQL / CH)"),
+            count_per_level: round_f64_3dec(times[0].count_per_level / times[3].count_per_level),
+            errors_per_hour: round_f64_3dec(times[0].errors_per_hour / times[3].errors_per_hour),
+            p95_per_endpoint: round_f64_3dec(times[0].p95_per_endpoint / times[3].p95_per_endpoint),
+            point_lookup: round_f64_3dec(times[0].point_lookup / times[3].point_lookup),
+        };
+
+        let ratio_long: TableRow = TableRow {
+            label: String::from("Ratio Long (PGSQL / CH)"),
+            count_per_level: round_f64_3dec(times[2].count_per_level / times[5].count_per_level),
+            errors_per_hour: round_f64_3dec(times[2].errors_per_hour / times[5].errors_per_hour),
+            p95_per_endpoint: round_f64_3dec(times[2].p95_per_endpoint / times[5].p95_per_endpoint),
+            point_lookup: round_f64_3dec(times[2].point_lookup / times[5].point_lookup),
+        };
+        times.extend([ratio_short, ratio_med, ratio_long]);
+    } else {
+        let ratio_med: TableRow = TableRow {
+            label: String::from("Ratio Med (PGSQL / CH)"),
+            count_per_level: round_f64_3dec(times[0].count_per_level / times[1].count_per_level),
+            errors_per_hour: round_f64_3dec(times[0].errors_per_hour / times[1].errors_per_hour),
+            p95_per_endpoint: round_f64_3dec(times[0].p95_per_endpoint / times[1].p95_per_endpoint),
+            point_lookup: round_f64_3dec(times[0].point_lookup / times[1].point_lookup),
+        };
+        times.extend([ratio_med]);
+    }
 }
 
 #[cfg(test)]

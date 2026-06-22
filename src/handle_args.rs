@@ -42,4 +42,4 @@ pub fn get_engine() -> handle_databases::Engine { ARGUMENTS.engine }
 
 pub fn ratio_disabled() -> bool { ARGUMENTS.noratio }
 
-pub fn sl_disabled() -> bool { ARGUMENTS.medonly}
+pub fn sl_disabled() -> bool { ARGUMENTS.medonly }

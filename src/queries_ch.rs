@@ -3,49 +3,76 @@ use std::time::{
     Instant,
 };
 
-use crate::conversion_handlers;
 use crate::handle_results::TableRow;
-use crate::handle_times::find_times;
+use crate::handle_times::{
+    QueryResults,
+    find_times,
+};
+use crate::{
+    conversion_handlers,
+    handle_args,
+};
 
 pub fn execute_ch_queries(
     ch_agent: &ureq::Agent,
     nb: u32,
     url: String,
 ) -> Vec<TableRow> {
-    let point_vec = point_query_ch(ch_agent, nb, &url);
-    let npe_vec = npe_query_ch(ch_agent, nb, &url);
-    let eph_vec = eph_query_ch(ch_agent, nb, &url);
-    let cpl_vec = cpl_query_ch(ch_agent, nb, &url);
+    let point_result = point_query_ch(ch_agent, nb, &url);
+    let npe_result = npe_query_ch(ch_agent, nb, &url);
+    let eph_result = eph_query_ch(ch_agent, nb, &url);
+    let cpl_result = cpl_query_ch(ch_agent, nb, &url);
 
     let quer_resul_med: TableRow = TableRow {
         label: String::from("Clickhouse Med"),
-        point_lookup: conversion_handlers::dur_to_f64(point_vec[1]),
-        p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[1]),
-        count_per_level: conversion_handlers::dur_to_f64(cpl_vec[1]),
-        errors_per_hour: conversion_handlers::dur_to_f64(eph_vec[1]),
+        point_lookup: conversion_handlers::dur_to_f64(point_result.median),
+        p95_per_endpoint: conversion_handlers::dur_to_f64(npe_result.median),
+        count_per_level: conversion_handlers::dur_to_f64(cpl_result.median),
+        errors_per_hour: conversion_handlers::dur_to_f64(eph_result.median),
     };
-    let quer_resul_short: TableRow = TableRow {
-        label: String::from("Clickhouse Short"),
-        point_lookup: conversion_handlers::dur_to_f64(point_vec[0]),
-        p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[0]),
-        count_per_level: conversion_handlers::dur_to_f64(cpl_vec[0]),
-        errors_per_hour: conversion_handlers::dur_to_f64(eph_vec[0]),
-    };
-    let quer_resul_long: TableRow = TableRow {
-        label: String::from("Clickhouse Long"),
-        point_lookup: conversion_handlers::dur_to_f64(point_vec[2]),
-        p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[2]),
-        count_per_level: conversion_handlers::dur_to_f64(cpl_vec[2]),
-        errors_per_hour: conversion_handlers::dur_to_f64(eph_vec[2]),
-    };
-    vec![quer_resul_short, quer_resul_med, quer_resul_long]
+
+    if !handle_args::sl_disabled() {
+        let quer_resul_short: TableRow = TableRow {
+            label: String::from("Clickhouse Short"),
+            point_lookup: conversion_handlers::dur_to_f64(
+                point_result.shortest.unwrap_or(Duration::from_secs(0)),
+            ),
+            p95_per_endpoint: conversion_handlers::dur_to_f64(
+                npe_result.shortest.unwrap_or(Duration::from_secs(0)),
+            ),
+            count_per_level: conversion_handlers::dur_to_f64(
+                cpl_result.shortest.unwrap_or(Duration::from_secs(0)),
+            ),
+            errors_per_hour: conversion_handlers::dur_to_f64(
+                eph_result.shortest.unwrap_or(Duration::from_secs(0)),
+            ),
+        };
+        let quer_resul_long: TableRow = TableRow {
+            label: String::from("Clickhouse Long"),
+            point_lookup: conversion_handlers::dur_to_f64(
+                point_result.longest.unwrap_or(Duration::from_secs(0)),
+            ),
+            p95_per_endpoint: conversion_handlers::dur_to_f64(
+                npe_result.longest.unwrap_or(Duration::from_secs(0)),
+            ),
+            count_per_level: conversion_handlers::dur_to_f64(
+                cpl_result.longest.unwrap_or(Duration::from_secs(0)),
+            ),
+            errors_per_hour: conversion_handlers::dur_to_f64(
+                eph_result.longest.unwrap_or(Duration::from_secs(0)),
+            ),
+        };
+        vec![quer_resul_short, quer_resul_med, quer_resul_long]
+    } else {
+        vec![quer_resul_med]
+    }
 }
 
 fn point_query_ch(
     ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
-) -> Vec<Duration> {
+) -> QueryResults {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
@@ -70,7 +97,7 @@ fn npe_query_ch(
     ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
-) -> Vec<Duration> {
+) -> QueryResults {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
@@ -94,7 +121,7 @@ fn eph_query_ch(
     ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
-) -> Vec<Duration> {
+) -> QueryResults {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();
@@ -118,7 +145,7 @@ fn cpl_query_ch(
     ch_client: &ureq::Agent,
     nb: u32,
     url: &String,
-) -> Vec<Duration> {
+) -> QueryResults {
     let mut times: Vec<Duration> = Vec::new();
     for _i in 0..nb + 1 {
         let timer: Instant = Instant::now();

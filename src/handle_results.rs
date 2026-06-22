@@ -5,7 +5,7 @@ use chrono::prelude::*;
 use serde::Serialize;
 use tabled::Tabled;
 
-#[derive(Tabled, Serialize, Clone)]
+#[derive(Tabled, Serialize, Clone, Debug)]
 pub struct TableRow {
     pub label: String,
     pub count_per_level: f64,
