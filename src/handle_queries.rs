@@ -1,13 +1,13 @@
 use postgres::Error;
 
-use crate::handle_results::QueryResults;
+use crate::handle_results::TableRow;
 use crate::{
     handle_databases,
     queries_ch,
     queries_pg,
 };
 
-pub fn exec_pg(run_num: u32) -> Result<Vec<QueryResults>, Error> {
+pub fn exec_pg(run_num: u32) -> Result<Vec<TableRow>, Error> {
     let postgres_client: Result<postgres::Client, postgres::Error> =
         handle_databases::connect_psg();
     match postgres_client {
@@ -20,7 +20,7 @@ pub fn exec_pg(run_num: u32) -> Result<Vec<QueryResults>, Error> {
     }
 }
 
-pub fn exec_ch(run_num: u32) -> Result<Vec<QueryResults>, ureq::Error> {
+pub fn exec_ch(run_num: u32) -> Result<Vec<TableRow>, ureq::Error> {
     let clickhouse_connection = handle_databases::connect_clickhouse();
     match clickhouse_connection {
         Ok(client) => {

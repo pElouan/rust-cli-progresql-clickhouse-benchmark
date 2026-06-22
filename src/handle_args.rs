@@ -25,6 +25,13 @@ pub struct Args {
         default_value_t = false
     )]
     pub noratio: bool,
+
+    #[arg(
+        long,
+        help = "Disables the Shortest and Longest rows",
+        default_value_t = false
+    )]
+    pub medonly: bool,
 }
 
 static ARGUMENTS: LazyLock<Args> = LazyLock::new(Args::parse);
@@ -34,3 +41,5 @@ pub fn get_run_num() -> u32 { ARGUMENTS.runs }
 pub fn get_engine() -> handle_databases::Engine { ARGUMENTS.engine }
 
 pub fn ratio_disabled() -> bool { ARGUMENTS.noratio }
+
+pub fn sl_disabled() -> bool { ARGUMENTS.medonly}

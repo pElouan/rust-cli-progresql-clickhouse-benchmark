@@ -1,6 +1,6 @@
-use crate::handle_results::QueryResults;
+use crate::handle_results::TableRow;
 pub mod conversion_handlers;
-mod handle_args;
+pub mod handle_args;
 pub mod handle_config;
 mod handle_databases;
 pub mod handle_queries;
@@ -17,7 +17,7 @@ fn main() {
 
     let run_num: u32 = handle_args::get_run_num();
     let engine = handle_args::get_engine();
-    let mut quervec: Vec<QueryResults> = Vec::new();
+    let mut quervec: Vec<TableRow> = Vec::new();
     match engine {
         handle_databases::Engine::Postgres => {
             match handle_queries::exec_pg(run_num) {

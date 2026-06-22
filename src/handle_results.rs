@@ -6,7 +6,7 @@ use serde::Serialize;
 use tabled::Tabled;
 
 #[derive(Tabled, Serialize, Clone)]
-pub struct QueryResults {
+pub struct TableRow {
     pub label: String,
     pub count_per_level: f64,
     pub errors_per_hour: f64,
@@ -14,13 +14,13 @@ pub struct QueryResults {
     pub point_lookup: f64,
 }
 
-pub fn display_as_table(times: Vec<QueryResults>) {
+pub fn display_as_table(times: Vec<TableRow>) {
     let table_toprint = tabled::Table::new(times);
     println!("{table_toprint}");
 }
 
 pub fn write_to_csv(
-    times: Vec<QueryResults>,
+    times: Vec<TableRow>,
     filename: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut wtr = csv::Writer::from_path(filename)?;

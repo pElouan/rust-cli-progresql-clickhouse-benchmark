@@ -4,34 +4,34 @@ use std::time::{
 };
 
 use crate::conversion_handlers;
-use crate::handle_results::QueryResults;
+use crate::handle_results::TableRow;
 use crate::handle_times::find_times;
 
 // could be moved to another file for clarity purposes
 pub fn execute_pg_queries(
     pglclient: &mut postgres::Client,
     nb: u32,
-) -> Vec<QueryResults> {
+) -> Vec<TableRow> {
     let point_vec = point_query_pg(pglclient, nb);
     let npe_vec = npe_query_pg(pglclient, nb);
     let eph_vec = eph_query_pg(pglclient, nb);
     let cpl_vec = cpl_query_pg(pglclient, nb);
 
-    let quer_resul_med: QueryResults = QueryResults {
+    let quer_resul_med: TableRow = TableRow {
         label: String::from("PostgreSQL Med"),
         point_lookup: conversion_handlers::dur_to_f64(point_vec[1]),
         p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[1]),
         count_per_level: conversion_handlers::dur_to_f64(cpl_vec[1]),
         errors_per_hour: conversion_handlers::dur_to_f64(eph_vec[1]),
     };
-    let quer_resul_short: QueryResults = QueryResults {
+    let quer_resul_short: TableRow = TableRow {
         label: String::from("PostgreSQL Short"),
         point_lookup: conversion_handlers::dur_to_f64(point_vec[0]),
         p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[0]),
         count_per_level: conversion_handlers::dur_to_f64(cpl_vec[0]),
         errors_per_hour: conversion_handlers::dur_to_f64(eph_vec[0]),
     };
-    let quer_resul_long: QueryResults = QueryResults {
+    let quer_resul_long: TableRow = TableRow {
         label: String::from("PostgreSQL Long"),
         point_lookup: conversion_handlers::dur_to_f64(point_vec[2]),
         p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[2]),

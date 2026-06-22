@@ -4,34 +4,34 @@ use std::time::{
 };
 
 use crate::conversion_handlers;
-use crate::handle_results::QueryResults;
+use crate::handle_results::TableRow;
 use crate::handle_times::find_times;
 
 pub fn execute_ch_queries(
     ch_agent: &ureq::Agent,
     nb: u32,
     url: String,
-) -> Vec<QueryResults> {
+) -> Vec<TableRow> {
     let point_vec = point_query_ch(ch_agent, nb, &url);
     let npe_vec = npe_query_ch(ch_agent, nb, &url);
     let eph_vec = eph_query_ch(ch_agent, nb, &url);
     let cpl_vec = cpl_query_ch(ch_agent, nb, &url);
 
-    let quer_resul_med: QueryResults = QueryResults {
+    let quer_resul_med: TableRow = TableRow {
         label: String::from("Clickhouse Med"),
         point_lookup: conversion_handlers::dur_to_f64(point_vec[1]),
         p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[1]),
         count_per_level: conversion_handlers::dur_to_f64(cpl_vec[1]),
         errors_per_hour: conversion_handlers::dur_to_f64(eph_vec[1]),
     };
-    let quer_resul_short: QueryResults = QueryResults {
+    let quer_resul_short: TableRow = TableRow {
         label: String::from("Clickhouse Short"),
         point_lookup: conversion_handlers::dur_to_f64(point_vec[0]),
         p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[0]),
         count_per_level: conversion_handlers::dur_to_f64(cpl_vec[0]),
         errors_per_hour: conversion_handlers::dur_to_f64(eph_vec[0]),
     };
-    let quer_resul_long: QueryResults = QueryResults {
+    let quer_resul_long: TableRow = TableRow {
         label: String::from("Clickhouse Long"),
         point_lookup: conversion_handlers::dur_to_f64(point_vec[2]),
         p95_per_endpoint: conversion_handlers::dur_to_f64(npe_vec[2]),
