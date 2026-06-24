@@ -1,10 +1,12 @@
 use std::fs;
 use std::path::Path;
-use chrono::prelude::*;
-use crate::conversion_handlers;
 use std::time::Duration;
+
+use chrono::prelude::*;
 use serde::Serialize;
 use tabled::Tabled;
+
+use crate::conversion_handlers;
 
 #[derive(Tabled, Serialize, Clone, Debug)]
 pub struct TableRow {
@@ -49,7 +51,13 @@ pub fn get_file_name() -> String {
     format!("output/{date_as_string}.csv")
 }
 
-pub fn create_tablerow(label:String, count_per_level: Duration, errors_per_hour: Duration, p95_per_endpoint: Duration, point_lookup: Duration) -> TableRow{
+pub fn create_tablerow(
+    label: String,
+    count_per_level: Duration,
+    errors_per_hour: Duration,
+    p95_per_endpoint: Duration,
+    point_lookup: Duration,
+) -> TableRow {
     TableRow {
         label,
         count_per_level: conversion_handlers::dur_to_f64(count_per_level),

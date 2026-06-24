@@ -3,11 +3,13 @@ use std::time::{
     Instant,
 };
 
-
-use crate::handle_queries::QueryResults;
-use crate::handle_results::{TableRow, create_tablerow};
-use crate::handle_times::find_times;
 use crate::handle_args;
+use crate::handle_queries::QueryResults;
+use crate::handle_results::{
+    TableRow,
+    create_tablerow,
+};
+use crate::handle_times::find_times;
 
 // could be moved to another file for clarity purposes
 pub fn execute_pg_queries(
@@ -18,17 +20,15 @@ pub fn execute_pg_queries(
     let eph_result = eph_query_pg(pglclient, nb);
     let npe_result = npe_query_pg(pglclient, nb);
     let point_result = point_query_pg(pglclient, nb);
-    
 
     let quer_resul_med = create_tablerow(
-        String::from("PostgreSQL Med"), 
-        cpl_result.median, 
+        String::from("PostgreSQL Med"),
+        cpl_result.median,
         eph_result.median,
         npe_result.median,
         point_result.median,
     );
 
-    
     if !handle_args::sl_disabled() {
         let quer_resul_short = create_tablerow(
             String::from("Postgres Short"),

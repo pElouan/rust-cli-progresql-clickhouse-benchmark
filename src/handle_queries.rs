@@ -1,4 +1,5 @@
 use std::time::Duration;
+
 use postgres::Error;
 
 use crate::handle_results::TableRow;

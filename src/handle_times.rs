@@ -5,8 +5,6 @@ use crate::handle_args;
 use crate::handle_queries::QueryResults;
 use crate::handle_results::TableRow;
 
-
-
 fn sort_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
     if !times_vec.is_empty() {
         times_vec.remove(0);
@@ -88,12 +86,20 @@ pub fn create_ratios(times: &mut Vec<TableRow>) {
         times.extend([ratio_short, ratio_med, ratio_long]);
     } else if times.len() > 1 {
         let mut ch_time = 2;
-        if handle_args::sl_disabled() { ch_time = 1 }
+        if handle_args::sl_disabled() {
+            ch_time = 1
+        }
         let ratio_med: TableRow = TableRow {
             label: String::from("Ratio Med (PGSQL / CH)"),
-            count_per_level: round_f64_3dec(times[0].count_per_level / times[ch_time].count_per_level),
-            errors_per_hour: round_f64_3dec(times[0].errors_per_hour / times[ch_time].errors_per_hour),
-            p95_per_endpoint: round_f64_3dec(times[0].p95_per_endpoint / times[ch_time].p95_per_endpoint),
+            count_per_level: round_f64_3dec(
+                times[0].count_per_level / times[ch_time].count_per_level,
+            ),
+            errors_per_hour: round_f64_3dec(
+                times[0].errors_per_hour / times[ch_time].errors_per_hour,
+            ),
+            p95_per_endpoint: round_f64_3dec(
+                times[0].p95_per_endpoint / times[ch_time].p95_per_endpoint,
+            ),
             point_lookup: round_f64_3dec(times[0].point_lookup / times[ch_time].point_lookup),
         };
         times.extend([ratio_med]);

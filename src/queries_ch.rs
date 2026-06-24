@@ -3,11 +3,13 @@ use std::time::{
     Instant,
 };
 
-use crate::handle_queries::QueryResults;
-use crate::handle_results::{TableRow, create_tablerow};
-use crate::handle_times::find_times;
 use crate::handle_args;
-
+use crate::handle_queries::QueryResults;
+use crate::handle_results::{
+    TableRow,
+    create_tablerow,
+};
+use crate::handle_times::find_times;
 
 pub fn execute_ch_queries(
     ch_agent: &ureq::Agent,
@@ -48,7 +50,6 @@ pub fn execute_ch_queries(
         vec![quer_resul_med]
     }
 }
-
 
 fn point_query_ch(
     ch_client: &ureq::Agent,
