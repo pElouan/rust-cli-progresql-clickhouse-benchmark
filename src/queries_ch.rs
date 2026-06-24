@@ -3,11 +3,9 @@ use std::time::{
     Instant,
 };
 
+use crate::handle_queries::QueryResults;
 use crate::handle_results::TableRow;
-use crate::handle_times::{
-    QueryResults,
-    find_times,
-};
+use crate::handle_times::find_times;
 use crate::{
     conversion_handlers,
     handle_args,

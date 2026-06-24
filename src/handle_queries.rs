@@ -1,3 +1,4 @@
+use std::time::Duration;
 use postgres::Error;
 
 use crate::handle_results::TableRow;
@@ -6,6 +7,12 @@ use crate::{
     queries_ch,
     queries_pg,
 };
+
+pub struct QueryResults {
+    pub shortest: Option<Duration>,
+    pub median: Duration,
+    pub longest: Option<Duration>,
+}
 
 pub fn exec_pg(run_num: u32) -> Result<Vec<TableRow>, Error> {
     let postgres_client: Result<postgres::Client, postgres::Error> =

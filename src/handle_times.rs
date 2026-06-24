@@ -2,13 +2,10 @@ use std::time::Duration;
 
 use crate::conversion_handlers::round_f64_3dec;
 use crate::handle_args;
+use crate::handle_queries::QueryResults;
 use crate::handle_results::TableRow;
 
-pub struct QueryResults {
-    pub shortest: Option<Duration>,
-    pub median: Duration,
-    pub longest: Option<Duration>,
-}
+
 
 fn sort_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
     if !times_vec.is_empty() {
@@ -63,7 +60,7 @@ pub fn find_times(mut times_vec: Vec<Duration>) -> QueryResults {
 pub fn create_ratios(times: &mut Vec<TableRow>) {
     // could eventually handle short/long/med with a struct and refer to it that way
 
-    if !handle_args::sl_disabled() {
+    if !handle_args::sl_disabled() && times.len() > 4 {
         let ratio_med: TableRow = TableRow {
             // todo
             label: String::from("Ratio Med (PGSQL / CH)"),
@@ -89,13 +86,15 @@ pub fn create_ratios(times: &mut Vec<TableRow>) {
             point_lookup: round_f64_3dec(times[2].point_lookup / times[5].point_lookup),
         };
         times.extend([ratio_short, ratio_med, ratio_long]);
-    } else {
+    } else if times.len() > 1 {
+        let mut ch_time = 2;
+        if handle_args::sl_disabled() { ch_time = 1 }
         let ratio_med: TableRow = TableRow {
             label: String::from("Ratio Med (PGSQL / CH)"),
-            count_per_level: round_f64_3dec(times[0].count_per_level / times[1].count_per_level),
-            errors_per_hour: round_f64_3dec(times[0].errors_per_hour / times[1].errors_per_hour),
-            p95_per_endpoint: round_f64_3dec(times[0].p95_per_endpoint / times[1].p95_per_endpoint),
-            point_lookup: round_f64_3dec(times[0].point_lookup / times[1].point_lookup),
+            count_per_level: round_f64_3dec(times[0].count_per_level / times[ch_time].count_per_level),
+            errors_per_hour: round_f64_3dec(times[0].errors_per_hour / times[ch_time].errors_per_hour),
+            p95_per_endpoint: round_f64_3dec(times[0].p95_per_endpoint / times[ch_time].p95_per_endpoint),
+            point_lookup: round_f64_3dec(times[0].point_lookup / times[ch_time].point_lookup),
         };
         times.extend([ratio_med]);
     }
