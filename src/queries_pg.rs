@@ -33,7 +33,7 @@ pub fn execute_pg_queries(
 
     if !handle_args::sl_disabled() {
         let quer_resul_short: TableRow = TableRow {
-            label: String::from("Clickhouse Short"),
+            label: String::from("Postgres Short"),
             point_lookup: conversion_handlers::dur_to_f64(
                 point_result.shortest.unwrap_or(Duration::from_secs(0)),
             ),
@@ -48,7 +48,7 @@ pub fn execute_pg_queries(
             ),
         };
         let quer_resul_long: TableRow = TableRow {
-            label: String::from("Clickhouse Long"),
+            label: String::from("Postgres Long"),
             point_lookup: conversion_handlers::dur_to_f64(
                 point_result.longest.unwrap_or(Duration::from_secs(0)),
             ),
