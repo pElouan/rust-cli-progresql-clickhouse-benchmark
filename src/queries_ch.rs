@@ -4,12 +4,10 @@ use std::time::{
 };
 
 use crate::handle_queries::QueryResults;
-use crate::handle_results::TableRow;
+use crate::handle_results::{TableRow, create_tablerow};
 use crate::handle_times::find_times;
-use crate::{
-    conversion_handlers,
-    handle_args,
-};
+use crate::handle_args;
+
 
 pub fn execute_ch_queries(
     ch_agent: &ureq::Agent,
@@ -21,50 +19,36 @@ pub fn execute_ch_queries(
     let eph_result = eph_query_ch(ch_agent, nb, &url);
     let cpl_result = cpl_query_ch(ch_agent, nb, &url);
 
-    let quer_resul_med: TableRow = TableRow {
-        label: String::from("Clickhouse Med"),
-        point_lookup: conversion_handlers::dur_to_f64(point_result.median),
-        p95_per_endpoint: conversion_handlers::dur_to_f64(npe_result.median),
-        count_per_level: conversion_handlers::dur_to_f64(cpl_result.median),
-        errors_per_hour: conversion_handlers::dur_to_f64(eph_result.median),
-    };
+    let quer_resul_med = create_tablerow(
+        String::from("Clickhouse Med"),
+        cpl_result.median,
+        eph_result.median,
+        npe_result.median,
+        point_result.median,
+    );
 
     if !handle_args::sl_disabled() {
-        let quer_resul_short: TableRow = TableRow {
-            label: String::from("Clickhouse Short"),
-            point_lookup: conversion_handlers::dur_to_f64(
-                point_result.shortest.unwrap_or(Duration::from_secs(0)),
-            ),
-            p95_per_endpoint: conversion_handlers::dur_to_f64(
-                npe_result.shortest.unwrap_or(Duration::from_secs(0)),
-            ),
-            count_per_level: conversion_handlers::dur_to_f64(
-                cpl_result.shortest.unwrap_or(Duration::from_secs(0)),
-            ),
-            errors_per_hour: conversion_handlers::dur_to_f64(
-                eph_result.shortest.unwrap_or(Duration::from_secs(0)),
-            ),
-        };
-        let quer_resul_long: TableRow = TableRow {
-            label: String::from("Clickhouse Long"),
-            point_lookup: conversion_handlers::dur_to_f64(
-                point_result.longest.unwrap_or(Duration::from_secs(0)),
-            ),
-            p95_per_endpoint: conversion_handlers::dur_to_f64(
-                npe_result.longest.unwrap_or(Duration::from_secs(0)),
-            ),
-            count_per_level: conversion_handlers::dur_to_f64(
-                cpl_result.longest.unwrap_or(Duration::from_secs(0)),
-            ),
-            errors_per_hour: conversion_handlers::dur_to_f64(
-                eph_result.longest.unwrap_or(Duration::from_secs(0)),
-            ),
-        };
+        let quer_resul_short = create_tablerow(
+            String::from("Clickhouse Short"),
+            cpl_result.shortest.unwrap_or(Duration::from_secs(0)),
+            eph_result.shortest.unwrap_or(Duration::from_secs(0)),
+            npe_result.shortest.unwrap_or(Duration::from_secs(0)),
+            point_result.shortest.unwrap_or(Duration::from_secs(0)),
+        );
+
+        let quer_resul_long = create_tablerow(
+            String::from("Clickhouse Long"),
+            cpl_result.longest.unwrap_or(Duration::from_secs(0)),
+            eph_result.longest.unwrap_or(Duration::from_secs(0)),
+            npe_result.longest.unwrap_or(Duration::from_secs(0)),
+            point_result.longest.unwrap_or(Duration::from_secs(0)),
+        );
         vec![quer_resul_short, quer_resul_med, quer_resul_long]
     } else {
         vec![quer_resul_med]
     }
 }
+
 
 fn point_query_ch(
     ch_client: &ureq::Agent,

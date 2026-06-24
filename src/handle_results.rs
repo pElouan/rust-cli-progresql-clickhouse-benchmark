@@ -1,7 +1,8 @@
 use std::fs;
 use std::path::Path;
-
 use chrono::prelude::*;
+use crate::conversion_handlers;
+use std::time::Duration;
 use serde::Serialize;
 use tabled::Tabled;
 
@@ -46,4 +47,14 @@ pub fn get_file_name() -> String {
 
     let date_as_string = Utc::now().format("%Y-%m-%d_%H-%M-%S").to_string();
     format!("output/{date_as_string}.csv")
+}
+
+pub fn create_tablerow(label:String, count_per_level: Duration, errors_per_hour: Duration, p95_per_endpoint: Duration, point_lookup: Duration) -> TableRow{
+    TableRow {
+        label,
+        count_per_level: conversion_handlers::dur_to_f64(count_per_level),
+        errors_per_hour: conversion_handlers::dur_to_f64(errors_per_hour),
+        p95_per_endpoint: conversion_handlers::dur_to_f64(p95_per_endpoint),
+        point_lookup: conversion_handlers::dur_to_f64(point_lookup),
+    }
 }
