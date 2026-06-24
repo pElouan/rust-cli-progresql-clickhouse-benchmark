@@ -1,53 +1,20 @@
-use std::time::{
-    Duration,
-    Instant,
-};
-
-use crate::handle_args;
+use std::time::{Duration,Instant};
 use crate::handle_queries::QueryResults;
-use crate::handle_results::{
-    TableRow,
-    create_tablerow,
-};
+use crate::handle_results::DatabaseResults;
 use crate::handle_times::find_times;
+
 
 // could be moved to another file for clarity purposes
 pub fn execute_pg_queries(
     pglclient: &mut postgres::Client,
     nb: u32,
-) -> Vec<TableRow> {
-    let cpl_result: QueryResults = cpl_query_pg(pglclient, nb);
-    let eph_result = eph_query_pg(pglclient, nb);
-    let npe_result = npe_query_pg(pglclient, nb);
-    let point_result = point_query_pg(pglclient, nb);
-
-    let quer_resul_med = create_tablerow(
-        String::from("PostgreSQL Med"),
-        cpl_result.median,
-        eph_result.median,
-        npe_result.median,
-        point_result.median,
-    );
-
-    if !handle_args::sl_disabled() {
-        let quer_resul_short = create_tablerow(
-            String::from("Postgres Short"),
-            cpl_result.shortest.unwrap_or(Duration::from_secs(0)),
-            eph_result.shortest.unwrap_or(Duration::from_secs(0)),
-            npe_result.shortest.unwrap_or(Duration::from_secs(0)),
-            point_result.shortest.unwrap_or(Duration::from_secs(0)),
-        );
-
-        let quer_resul_long = create_tablerow(
-            String::from("Postgres Long"),
-            cpl_result.longest.unwrap_or(Duration::from_secs(0)),
-            eph_result.longest.unwrap_or(Duration::from_secs(0)),
-            npe_result.longest.unwrap_or(Duration::from_secs(0)),
-            point_result.longest.unwrap_or(Duration::from_secs(0)),
-        );
-        vec![quer_resul_short, quer_resul_med, quer_resul_long]
-    } else {
-        vec![quer_resul_med]
+) -> DatabaseResults {
+    DatabaseResults {
+    label: String::from("Postgres"),
+    count_per_level: cpl_query_pg(pglclient, nb),
+    errors_per_hour: eph_query_pg(pglclient, nb),
+    p95_per_endpoint: npe_query_pg(pglclient, nb),
+    point_lookup : point_query_pg(pglclient, nb),
     }
 }
 

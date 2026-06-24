@@ -1,8 +1,7 @@
 use std::time::Duration;
-
 use postgres::Error;
 
-use crate::handle_results::TableRow;
+use crate::handle_results::{TableRow, dbres_to_tablerow};
 use crate::{
     handle_databases,
     queries_ch,
@@ -14,6 +13,8 @@ pub struct QueryResults {
     pub median: Duration,
     pub longest: Option<Duration>,
 }
+ 
+
 
 pub fn exec_pg(run_num: u32) -> Result<Vec<TableRow>, Error> {
     let postgres_client: Result<postgres::Client, postgres::Error> =
@@ -21,7 +22,7 @@ pub fn exec_pg(run_num: u32) -> Result<Vec<TableRow>, Error> {
     match postgres_client {
         Ok(mut client) => {
             let queriesresult = queries_pg::execute_pg_queries(&mut client, run_num);
-            Ok(queriesresult)
+            Ok(dbres_to_tablerow(queriesresult))
         }
 
         Err(err) => Err(err),
@@ -33,8 +34,10 @@ pub fn exec_ch(run_num: u32) -> Result<Vec<TableRow>, ureq::Error> {
     match clickhouse_connection {
         Ok(client) => {
             let queriesresult = queries_ch::execute_ch_queries(&client.agent, run_num, client.url);
-            Ok(queriesresult)
+            Ok(dbres_to_tablerow(queriesresult))
         }
         Err(err) => Err(err),
     }
 }
+
+

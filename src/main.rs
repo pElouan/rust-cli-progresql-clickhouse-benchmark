@@ -21,7 +21,6 @@ fn main() {
     match engine {
         handle_databases::Engine::Postgres => {
             match handle_queries::exec_pg(run_num) {
-                // theoretically, this is useless, but just to be sure
                 Ok(res) => {
                     quervec.extend(res);
                     handle_results::display_as_table(quervec.clone());
@@ -54,7 +53,7 @@ fn main() {
                 Err(err) => println!("Connection error (Clickhouse) : {err:?}"),
             }
             if !handle_args::ratio_disabled() {
-                handle_times::create_ratios(&mut quervec)
+                handle_results::create_ratios(&mut quervec)
             }
             handle_results::display_as_table(quervec.clone());
             let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
