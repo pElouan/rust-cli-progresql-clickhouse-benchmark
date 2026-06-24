@@ -30,7 +30,7 @@ The results of the benchmark are saved within the `output` directory of this pro
 - **Ratio < 1.0** > ClickHouse faster
 - **A result is 0** > This query received no answer/is invalid
 - **A ratio is inf or 0** > Clickhouse(inf) or PostgreSQL(O) did not answer this query  
-
+Please note that if one of the databases is offline, the Ratio rows will not be displayed.
 
 ## Example
 ```
