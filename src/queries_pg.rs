@@ -1,8 +1,11 @@
-use std::time::{Duration,Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
+
 use crate::handle_queries::QueryResults;
 use crate::handle_results::DatabaseResults;
 use crate::handle_times::find_times;
-
 
 // could be moved to another file for clarity purposes
 pub fn execute_pg_queries(
@@ -10,11 +13,11 @@ pub fn execute_pg_queries(
     nb: u32,
 ) -> DatabaseResults {
     DatabaseResults {
-    label: String::from("Postgres"),
-    count_per_level: cpl_query_pg(pglclient, nb),
-    errors_per_hour: eph_query_pg(pglclient, nb),
-    p95_per_endpoint: npe_query_pg(pglclient, nb),
-    point_lookup : point_query_pg(pglclient, nb),
+        label: String::from("Postgres"),
+        count_per_level: cpl_query_pg(pglclient, nb),
+        errors_per_hour: eph_query_pg(pglclient, nb),
+        p95_per_endpoint: npe_query_pg(pglclient, nb),
+        point_lookup: point_query_pg(pglclient, nb),
     }
 }
 

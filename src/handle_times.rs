@@ -16,7 +16,12 @@ fn sort_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
 fn find_median(times_vec: &[Duration]) -> Duration {
     if !times_vec.is_empty() {
         let len = times_vec.len();
-        times_vec[len / 2]
+        let mid = len / 2;
+        if len.is_multiple_of(2) {
+            (times_vec[mid - 1] + times_vec[mid]) / 2
+        } else {
+            times_vec[mid]
+        }
     } else {
         Duration::from_secs(0)
     }
@@ -121,14 +126,14 @@ mod test {
             Duration::from_millis(400),
         ];
         let median = find_median(&times_vec);
-        assert_eq!(median, Duration::from_millis(300));
+        assert_eq!(median, Duration::from_millis(250));
     }
 
     #[test]
     fn test_find_median_even_two_elements() {
         let times_vec = vec![Duration::from_millis(100), Duration::from_millis(200)];
         let median = find_median(&times_vec);
-        assert_eq!(median, Duration::from_millis(200));
+        assert_eq!(median, Duration::from_millis(150));
     }
 
     #[test]
@@ -142,7 +147,7 @@ mod test {
             Duration::from_millis(600),
         ];
         let median = find_median(&times_vec);
-        assert_eq!(median, Duration::from_millis(400));
+        assert_eq!(median, Duration::from_millis(350));
     }
 
     #[test]

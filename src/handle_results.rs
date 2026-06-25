@@ -1,13 +1,17 @@
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use crate::handle_queries::QueryResults;
-use crate::handle_args;
-use crate::conversion_handlers::round_f64_3dec;
+
 use chrono::prelude::*;
 use serde::Serialize;
 use tabled::Tabled;
-use crate::conversion_handlers;
+
+use crate::conversion_handlers::round_f64_3dec;
+use crate::handle_queries::QueryResults;
+use crate::{
+    conversion_handlers,
+    handle_args,
+};
 
 #[derive(Tabled, Serialize, Clone, Debug)]
 pub struct TableRow {
@@ -24,7 +28,6 @@ pub struct DatabaseResults {
     pub p95_per_endpoint: QueryResults,
     pub point_lookup: QueryResults,
 }
-
 
 pub fn display_as_table(times: Vec<TableRow>) {
     let table_toprint = tabled::Table::new(times);
@@ -82,9 +85,15 @@ pub fn dbres_to_tablerow(res: DatabaseResults) -> Vec<TableRow> {
     if !handle_args::sl_disabled() {
         rows.push(create_tablerow(
             format!("{} Short", res.label),
-            res.count_per_level.shortest.unwrap_or(Duration::from_secs(0)),
-            res.errors_per_hour.shortest.unwrap_or(Duration::from_secs(0)),
-            res.p95_per_endpoint.shortest.unwrap_or(Duration::from_secs(0)),
+            res.count_per_level
+                .shortest
+                .unwrap_or(Duration::from_secs(0)),
+            res.errors_per_hour
+                .shortest
+                .unwrap_or(Duration::from_secs(0)),
+            res.p95_per_endpoint
+                .shortest
+                .unwrap_or(Duration::from_secs(0)),
             res.point_lookup.shortest.unwrap_or(Duration::from_secs(0)),
         ));
     }
@@ -100,9 +109,15 @@ pub fn dbres_to_tablerow(res: DatabaseResults) -> Vec<TableRow> {
     if !handle_args::sl_disabled() {
         rows.push(create_tablerow(
             format!("{} Long", res.label),
-            res.count_per_level.longest.unwrap_or(Duration::from_secs(0)),
-            res.errors_per_hour.longest.unwrap_or(Duration::from_secs(0)),
-            res.p95_per_endpoint.longest.unwrap_or(Duration::from_secs(0)),
+            res.count_per_level
+                .longest
+                .unwrap_or(Duration::from_secs(0)),
+            res.errors_per_hour
+                .longest
+                .unwrap_or(Duration::from_secs(0)),
+            res.p95_per_endpoint
+                .longest
+                .unwrap_or(Duration::from_secs(0)),
             res.point_lookup.longest.unwrap_or(Duration::from_secs(0)),
         ));
     }

@@ -12,12 +12,12 @@ pub fn execute_ch_queries(
     nb: u32,
     url: String,
 ) -> DatabaseResults {
-    DatabaseResults{
-    label: String::from("Clickhouse"),
-    count_per_level: cpl_query_ch(ch_agent, nb, &url),
-    errors_per_hour: eph_query_ch(ch_agent, nb, &url),
-    p95_per_endpoint: npe_query_ch(ch_agent, nb, &url),
-    point_lookup : point_query_ch(ch_agent, nb, &url),
+    DatabaseResults {
+        label: String::from("Clickhouse"),
+        count_per_level: cpl_query_ch(ch_agent, nb, &url),
+        errors_per_hour: eph_query_ch(ch_agent, nb, &url),
+        p95_per_endpoint: npe_query_ch(ch_agent, nb, &url),
+        point_lookup: point_query_ch(ch_agent, nb, &url),
     }
 }
 

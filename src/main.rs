@@ -19,16 +19,14 @@ fn main() {
     let engine = handle_args::get_engine();
     let mut quervec: Vec<TableRow> = Vec::new();
     match engine {
-        handle_databases::Engine::Postgres => {
-            match handle_queries::exec_pg(run_num) {
-                Ok(res) => {
-                    quervec.extend(res);
-                    handle_results::display_as_table(quervec.clone());
-                    let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
-                }
-                Err(err) => println!("Connection error (PostgreSQL): {err:?}"),
+        handle_databases::Engine::Postgres => match handle_queries::exec_pg(run_num) {
+            Ok(res) => {
+                quervec.extend(res);
+                handle_results::display_as_table(quervec.clone());
+                let _ = handle_results::write_to_csv(quervec, &handle_results::get_file_name());
             }
-        }
+            Err(err) => println!("Connection error (PostgreSQL): {err:?}"),
+        },
 
         handle_databases::Engine::Clickhouse => match handle_queries::exec_ch(run_num) {
             Ok(res) => {
