@@ -22,6 +22,7 @@ Replace [args] with your desired arguments :
 - `--runs [integer]` chooses the number of times each query should be tested (default: 5)
 - `--noratio` disables the Ratio tables
 - `--medonly` disables the Shortest & Longest rows
+- `--warmup [integer]` chooses the number of warmup run for each queries (default: 1)
 
 The results of the benchmark are saved within the `output` directory of this project
 
@@ -63,7 +64,6 @@ Results written to output/2026-06-22_10-24-52.csv```
 - [x] Also log the lowest and highest time a query took
 - [x] Allow the user to disable the display of the shortest & longest times with an argument
 - [x] Allow the user to disable the ratio tables with an argument
-- [ ] Rewrite the create_ratios & the way the rows are handled via a AllRows struct (containing each possible row) to simplify the code
 - [ ] Support for custom queries instead of using a pre-set
 - [ ] Uploading the specs of the servers the benchmark ran on as well as the results
 - [ ] Displaying "err" instead of "0" and/or "inf" upon query failure

@@ -16,6 +16,13 @@ pub struct Args {
     )]
     pub runs: u32,
 
+    #[arg(
+        long,
+        help = "Number of times each query should be ran",
+        default_value_t = 1
+    )]
+    pub warmup: u32,
+
     #[arg(long, help = "Which databases should be used", default_value = "both")]
     pub engine: handle_databases::Engine,
 
@@ -43,3 +50,5 @@ pub fn get_engine() -> handle_databases::Engine { ARGUMENTS.engine }
 pub fn ratio_disabled() -> bool { ARGUMENTS.noratio }
 
 pub fn sl_disabled() -> bool { ARGUMENTS.medonly }
+
+pub fn get_warmup_num() -> u32 { ARGUMENTS.warmup }

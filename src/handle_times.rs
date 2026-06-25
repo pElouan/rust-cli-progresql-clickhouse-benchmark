@@ -7,10 +7,15 @@ use crate::handle_results::TableRow;
 
 fn sort_times(mut times_vec: Vec<Duration>) -> Vec<Duration> {
     if !times_vec.is_empty() {
-        times_vec.remove(0);
+        handle_warmup(&mut times_vec);
         times_vec.sort();
     }
     times_vec
+}
+
+fn handle_warmup(times_vec: &mut Vec<Duration>) {
+    let warmup = handle_args::get_warmup_num() as usize;
+    times_vec.drain(0..warmup);
 }
 
 fn find_median(times_vec: &[Duration]) -> Duration {
